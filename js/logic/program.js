@@ -17,6 +17,7 @@ export const fresh = (rung) => ({ rung, exposures: 0, topStreak: 0, missStreak: 
 /** The rung (or its fallback) for this equipment, or null when it is not available. */
 export function rungDef(ladder, n, flags) {
   const r = ladder.rungs.find((x) => x.r === n);
+  if (ladder === LADDERS.pull_row && n < 5 && flags.table_ok && flags.doorframe_ok === false) return null; // no safe frame: table levels only
   if (!r || (r.skip_if && flags[r.skip_if])) return null;
   if (r.needs && !flags[r.needs]) return r.fallback ? { ...r, ...r.fallback } : null;
   return r;
@@ -173,6 +174,7 @@ export function applyTest(state, results, { allowLower = false, today = dayKey()
     const mapped = normalise(LADDERS[id], mapRung(id, results), flags);
     const cur = p.ladders[id];
     if (!cur) p.ladders[id] = fresh(mapped);
+    else if (P.mapping[id]?.fixed || results[P.mapping[id]?.from] == null) continue; // not tested today: keep the level
     else if (mapped > cur.rung || (allowLower && mapped < cur.rung)) p.ladders[id] = { ...fresh(mapped), exposures: cur.exposures || 0, lastUp: dayNum(today) };
   }
 }
@@ -318,7 +320,7 @@ export function weekStatus(state, today = dayKey()) {
     attempt: p.attempt || 1,
     start,
     done,
-    credits: Math.min(credits, need),
+    credits: Math.min(repeat && !light ? core : credits, need),
     need,
     core,
     passed,
@@ -405,6 +407,10 @@ export function rollWeek(state, today = dayKey()) {
           p.attempt = 1;
         }
         p.brk = { last, level };
+        changed = true;
+      }
+      if (level >= 2 && !p.reentryWeek) {
+        p.reentryWeek = true; // opened earlier in the break without training: the easy week still comes first
         changed = true;
       }
     }

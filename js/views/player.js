@@ -3,6 +3,7 @@
 import { store } from '../core/store.js';
 import { html, raw, mount, on, $, clock, clamp, dur, plural } from '../core/dom.js';
 import { icon } from '../core/icons.js';
+import { dayKey } from '../core/dates.js';
 import { unlockAudio, beep, say, hush, keepAwake, haptics, Countdown, stopAudio } from '../core/audio.js';
 import { reducedMotion } from '../core/device.js';
 import { weightLb, oneUnit } from '../core/units.js';
@@ -14,7 +15,12 @@ import { finishSession, weekStatus, ladderList, flagsOf } from '../logic/program
 import { PROGRAM, GUIDE } from '../data/program.js';
 
 /** Put a built session on stage and open the player. */
-export function launch(session, go) {
+export async function launch(session, go) {
+  const l = store.state.live;
+  if (l && l.started && (Object.keys(l.logs || {}).length || Object.keys(l.test || {}).length || l.finAt)) {
+    const ok = await confirmSheet({ title: 'Unfinished workout', text: `"${l.session.title}" is not saved yet. Starting something else deletes it.`, yes: 'Delete it and start', no: 'Go back to it', danger: true });
+    if (!ok) return go('play');
+  }
   store.update((s) => {
     s.live = { session, i: 0, started: false, t0: 0, away: 0, seen: 0, logs: {}, swaps: {}, skipped: {}, engine: { sets: [], rating: null }, test: {}, feel: null };
   });
@@ -69,7 +75,16 @@ function player(ctx) {
       },
       { silent: true },
     );
-  const step = () => steps[live().i];
+  /** A swapped-in move counts its own way: plank 20 s -> dead bug 6 each side, split squat 6 each side -> chair squat 6. */
+  const counted = (s) => {
+    const id = s && s.kind === 'work' && live() && live().swaps[s.key];
+    const e = id && id !== s.ex ? exInfo(id) : null;
+    if (!e) return s;
+    const unit = e.unit === 'sec' ? 'sec' : 'reps';
+    if (unit === s.unit) return { ...s, perSide: !!e.perSide, last: null };
+    return { ...s, unit, perSide: !!e.perSide && !s.side, tempo: null, secPerRep: 0, goal: unit === 'sec' ? 20 : 6, range: unit === 'sec' ? [20, 40] : [6, 10], last: null };
+  };
+  const step = () => counted(steps[live().i]);
   const elapsedMs = () => {
     const l = live();
     return l && l.t0 ? Math.max(0, Date.now() - l.t0 - (l.away || 0)) : 0;
@@ -77,7 +92,7 @@ function player(ctx) {
   const loadText = (l) => (l ? `${weightLb() ? l.lb + ' lb' : l.kg + ' kg'}${l.each_hand ? ' each hand' : ''}` : '');
   const isSkipped = (s) => {
     const l = live();
-    return (s.kind === 'work' && l.skipped[s.key]) || (s.kind === 'rest' && s.log && l.skipped[s.log.key]);
+    return (s.kind === 'work' && l.skipped[s.key]) || (s.kind === 'rest' && s.log && !s.endOfRound && l.skipped[s.log.key]);
   };
   const setText = (sel, v) => {
     const n = $(sel, root);
@@ -164,6 +179,7 @@ function player(ctx) {
   }
 
   function hardStop() {
+    phase = 'wait'; // the rest is over: ask once, not five times a second
     const cool = steps.findIndex((x) => x.section === 'Cool-down');
     openSheet({
       title: `${PROGRAM.time_guard.hard_stop_min} minutes in`,
@@ -361,7 +377,12 @@ function player(ctx) {
       beep('tick');
     }
     if (left <= 0) {
-      if (s.engine) save((x) => (x.engine.sets[s.engine.set] = (x.engine.sets[s.engine.set] || 0) + 1));
+      if (s.engine)
+        save((x) => {
+          const seen = (x.engine.seen = x.engine.seen || {});
+          if (!seen[s.i]) x.engine.sets[s.engine.set] = (x.engine.sets[s.engine.set] || 0) + 1;
+          seen[s.i] = 1; // Back and again: still one effort
+        });
       const nx = steps[s.i + 1];
       if (!(nx && nx.kind === 'timed' && !nx.lead)) beep('done');
       next();
@@ -563,7 +584,7 @@ function player(ctx) {
 
   /* ---------------------------------------------------------------- rest */
 
-  const workOf = (lg) => steps.find((x) => x.kind === 'work' && x.key === lg.key && x.set === lg.set);
+  const workOf = (lg) => counted(steps.find((x) => x.kind === 'work' && x.key === lg.key && x.set === lg.set));
   const ratingOf = (k) => (k === 'engine' ? live().engine.rating : live().logs[k] && live().logs[k].rating);
   const canRate = (k) => (k === 'engine' ? live().engine.sets.length > 0 : !!live().logs[k]);
 
@@ -583,7 +604,7 @@ function player(ctx) {
     const l = live();
     const w = s.log ? workOf(s.log) : null;
     const v = w && l.logs[w.key] ? l.logs[w.key].sets[w.set] : null;
-    const nx = steps.slice(s.i + 1).find((x) => !isSkipped(x));
+    const nx = counted(steps.slice(s.i + 1).find((x) => !isSkipped(x)));
     const def = nx && nx.ex ? exAnim((nx.kind === 'work' && l.swaps[nx.key]) || nx.ex) : null;
     const nxSub = !nx ? '' : nx.kind === 'work' ? `${nx.goal} ${nx.unit === 'sec' ? 's' : nx.goal === 1 ? 'rep' : 'reps'}${nx.perSide ? ' each side' : ''}${nx.load ? ' · ' + loadText(nx.load) : ''}` : nx.kind === 'timed' ? `${nx.sec} s` : nx.kind === 'finish' ? 'Save your session' : '';
     mount(
@@ -754,7 +775,7 @@ function player(ctx) {
 
   function testBump(t, d) {
     const w = t.dataset.w;
-    const input = t.parentElement.querySelector('input');
+    const input = t.parentElement.querySelector('.pl-num');
     const cur = Array.isArray(tval) ? tval[+w] : tval;
     const v = testInput(t, w, (cur || 0) + d);
     input.value = v ?? '';
@@ -793,7 +814,7 @@ function player(ctx) {
           if (!g) continue;
           const sets = g.sets.filter((v) => v != null);
           if (!sets.length) continue;
-          rows.push({ key: it.key, name: l.swaps[it.key] && l.swaps[it.key] !== it.ex ? exName(l.swaps[it.key]) : it.title || exName(it.ex), sets, unit: it.unit, rated: !!it.ladder && !it.frozen && !session.light && !session.reduced && !l.swaps[it.key], rating: g.rating });
+          rows.push({ key: it.key, name: l.swaps[it.key] && l.swaps[it.key] !== it.ex ? exName(l.swaps[it.key]) : it.title || exName(it.ex), sets, unit: counted({ kind: 'work', key: it.key, ex: it.ex, unit: it.unit }).unit, rated: !!it.ladder && !it.frozen && !session.light && !session.reduced && !l.swaps[it.key], rating: g.rating });
         }
       }
     }
@@ -805,7 +826,10 @@ function player(ctx) {
     const rows = summary();
     const sec = elapsedMs() / 1000;
     if (!l.finAt) {
-      save((x) => (x.finAt = Date.now()));
+      save((x) => {
+        x.finAt = Date.now();
+        x.day = dayKey(new Date(Date.now() - elapsedMs())); // a workout belongs to the day it was started
+      });
       hush();
       beep('win');
       say('Session complete. Nice work.');
@@ -821,7 +845,7 @@ function player(ctx) {
           <div class="grid3 mt16">
             <div class="card center"><div class="num big">${Math.max(1, Math.round(sec / 60))}</div><div class="xs dim mt4">minutes</div></div>
             <div class="card center"><div class="num big">${session.kind === 'strength' ? sets : total - 1}</div><div class="xs dim mt4">${session.kind === 'strength' ? 'sets' : 'steps'}</div></div>
-            <div class="card center"><div class="num big">${session.kind === 'strength' ? sum(rows.filter((r) => r.unit === 'reps').map((r) => sum(r.sets))) : session.kind === 'test' ? Object.keys(l.test).filter((k) => !/_|heels/.test(k) || PROGRAM.mapping[k] || k === 'plank_s').length : session.estMin}</div><div class="xs dim mt4">${session.kind === 'strength' ? 'reps' : session.kind === 'test' ? 'tests' : 'planned min'}</div></div>
+            <div class="card center"><div class="num big">${session.kind === 'strength' ? sum(rows.filter((r) => r.unit === 'reps').map((r) => sum(r.sets))) : session.kind === 'test' ? session.tests.filter((t) => l.test[t.id] != null).length : session.estMin}</div><div class="xs dim mt4">${session.kind === 'strength' ? 'reps' : session.kind === 'test' ? 'tests' : 'planned min'}</div></div>
           </div>
           ${rows.length
             ? html`<div class="pl-sec">Your sets <span>tap to correct the effort</span></div>
@@ -851,7 +875,7 @@ function player(ctx) {
     const sec = elapsedMs() / 1000;
     let res;
     store.update((s) => {
-      res = finishSession(s, { session, items, engine, test, sec, feel: l.feel });
+      res = finishSession(s, { session, items, engine, test, sec, feel: l.feel }, l.day || dayKey());
       s.live = null;
     });
     keepAwake(false);
@@ -859,7 +883,9 @@ function player(ctx) {
     showSaved(res, sec);
   }
 
+  let savedAt = 0;
   function showSaved(res, sec) {
+    savedAt = Date.now();
     ctx.setTop({ eyebrow: session.title, title: 'Saved', small: true });
     const st = weekStatus(store.state);
     const ups = res.ups || [];
@@ -959,7 +985,12 @@ function player(ctx) {
     };
     if (!l.started) return leave();
     const any = Object.keys(l.logs).length || Object.keys(l.test).length || session.kind === 'quick' || session.kind === 'routine';
+    const was = cd && !paused && (step().kind === 'timed' || step().kind === 'guided');
+    if (was) toggle();
     openSheet({
+      onClose: () => {
+        if (was && paused && !disposed) toggle();
+      },
       title: 'Leave this session?',
       body: html`<button class="btn pri block" data-act="stay">Keep going</button>
         ${any && step().kind !== 'finish' ? html`<button class="btn block mt8" data-act="end">Finish here and save</button>` : ''}
@@ -1005,7 +1036,7 @@ function player(ctx) {
     start,
     restart: async () => {
       if (!(await confirmSheet({ title: 'Start over?', text: 'What you logged in this session so far is cleared.', yes: 'Start over', no: 'Back' }))) return;
-      save((x) => Object.assign(x, { i: 0, started: false, t0: 0, away: 0, logs: {}, swaps: {}, skipped: {}, engine: { sets: [], rating: null }, test: {}, feel: null, finAt: 0, side1: null, noStop: false }));
+      save((x) => Object.assign(x, { i: 0, started: false, t0: 0, away: 0, logs: {}, swaps: {}, skipped: {}, engine: { sets: [], rating: null }, test: {}, feel: null, finAt: 0, day: '', side1: null, noStop: false }));
       show();
     },
     toggle,
@@ -1048,7 +1079,7 @@ function player(ctx) {
       for (const b of t.parentElement.children) b.classList.toggle('on', b === t && !!v);
     },
     commit,
-    home: () => ctx.go('', { replace: true }),
+    home: () => Date.now() - savedAt > 500 && ctx.go('', { replace: true }), // the second tap of a double tap on Save lands here
   });
 
   const onInput = (e) => {
@@ -1059,6 +1090,11 @@ function player(ctx) {
     if (step().kind === 'test' && testType(step().test) === 'time') setText('#pl-time', clock(v || 0));
   };
   root.addEventListener('input', onInput);
+  // A phone call, Siri or another app can leave the sound engine interrupted. Only a tap may wake it, so every tap tries.
+  const wake = () => {
+    if (!needTap && live() && live().started) unlockAudio();
+  };
+  root.addEventListener('pointerdown', wake, true);
 
   const onVis = () => {
     const l = live();
@@ -1067,6 +1103,7 @@ function player(ctx) {
       hiddenAt = Date.now();
       save((x) => (x.seen = Date.now()));
       const s = step();
+      if (phase === 'hold') return stopHold(Math.floor((Date.now() - holdAt) / 1000)); // you left the hold: it ends here
       if ((s.kind === 'timed' || s.kind === 'guided') && cd && !paused) toggle(); // a move cannot run while you are away; rests keep counting
     } else if (hiddenAt) {
       const gap = Date.now() - hiddenAt;
@@ -1088,6 +1125,7 @@ function player(ctx) {
     clearInterval(iv);
     off();
     root.removeEventListener('input', onInput);
+    root.removeEventListener('pointerdown', wake, true);
     document.removeEventListener('visibilitychange', onVis);
     killFig();
     hush();

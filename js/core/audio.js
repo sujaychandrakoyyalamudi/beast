@@ -222,6 +222,7 @@ export function addHaptic(el) {
 
 /** Add haptic ticks to every [data-hap] element under root. */
 export function haptics(root) {
+  if (store.state.settings.haptics === false) return;
   for (const n of root.querySelectorAll('[data-hap]')) addHaptic(n);
 }
 

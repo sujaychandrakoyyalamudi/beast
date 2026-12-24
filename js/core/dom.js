@@ -84,14 +84,22 @@ export function uid() {
 
 export function debounce(fn, ms) {
   let t = 0;
-  const d = (...a) => {
-    clearTimeout(t);
-    t = setTimeout(() => fn(...a), ms);
-  };
-  d.flush = (...a) => {
-    clearTimeout(t);
+  const run = (a) => {
+    t = 0;
     fn(...a);
   };
-  d.cancel = () => clearTimeout(t);
+  const d = (...a) => {
+    clearTimeout(t);
+    t = setTimeout(run, ms, a);
+  };
+  d.flush = (...a) => {
+    if (!t) return; // nothing is waiting
+    clearTimeout(t);
+    run(a);
+  };
+  d.cancel = () => {
+    clearTimeout(t);
+    t = 0;
+  };
   return d;
 }

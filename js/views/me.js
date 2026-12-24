@@ -49,6 +49,7 @@ export const view = {
           ${sw('sound', 'Timer sounds', 'Beeps for 3-2-1, go and done', set.sound)}
           ${sw('voice', 'Voice', 'Says the next exercise out loud', set.voice)}
           ${sw('loud', 'Play in Silent Mode', 'Also sounds with the ring switch off. Pauses your music while a session runs.', set.loud)}
+          ${sw('haptics', 'Tap feedback', 'A light tick on the main buttons (recent iPhones). Switch it off if taps ever feel odd.', set.haptics !== false)}
           <button class="item" data-act="test"><span class="ico gray">${icon('volume')}</span><div class="grow"><div class="t">Test the sound</div><div class="s">Nothing? Check the ring switch and the volume.</div></div></button>
         </div>
 
@@ -157,7 +158,7 @@ export const view = {
         try {
           text = await readPickedFile(picker);
         } catch {
-          text = null;
+          return toast('That file could not be read. If it is in iCloud, open it once in Files first.');
         }
         if (!text) return;
         let when = '';

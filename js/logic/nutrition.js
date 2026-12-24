@@ -409,6 +409,11 @@ function nextCheckWeek(state, k) {
   return null;
 }
 
+/** The goal that applied on that day: saved with the walk, because the goal grows with the program. */
+const walkGoalOn = (state, k) => dayView(state, k).walkGoal || walkTarget(state);
+/** Brisk minutes from indoor walks finished in the player. */
+const indoorMin = (state, k) => sum(sessionsOn(state, k).filter((x) => x.code === 'INDOOR_WALK').map((x) => Math.round((x.sec || 0) / 60)));
+
 /** Daily walking goal: the training week's steps plus anything a weight check added. */
 export function walkTarget(state) {
   const w = state.program?.week || 1;
@@ -782,11 +787,12 @@ function judge(state, id, k, { roll, over }) {
     return { done, auto: true, progress: ((scale ? 1 : 0) + (d.plan ? 3 : n)) / 4, hint };
   }
   if (id === 'walk') {
-    const t = walkTarget(state);
-    const pct = Math.max((d.steps || 0) / t.steps, (d.walkMin || 0) / t.minutes);
+    const t = walkGoalOn(state, k);
+    const walked = (d.walkMin || 0) + indoorMin(state, k);
+    const pct = Math.max((d.steps || 0) / t.steps, walked / t.minutes);
     const hint = () => {
       const goal = `${t.steps.toLocaleString('en-US')} steps or ${t.minutes} min`;
-      const got = [d.steps ? `${d.steps.toLocaleString('en-US')} steps` : '', d.walkMin ? `${d.walkMin} min` : ''].filter(Boolean).join(' · ');
+      const got = [d.steps ? `${d.steps.toLocaleString('en-US')} steps` : '', walked ? `${walked} min` : ''].filter(Boolean).join(' · ');
       return got ? `${got} (goal ${goal})` : goal;
     };
     return { done: ticked || pct >= 1, auto: pct >= 1, progress: pct > 0 ? Math.min(1, pct) : null, hint };
@@ -823,7 +829,7 @@ function judge(state, id, k, { roll, over }) {
 
 const movedEnough = (state, k) => {
   const d = dayView(state, k);
-  const t = walkTarget(state);
+  const t = walkGoalOn(state, k);
   return !!d.moved || !!d.habits.walk || (d.walkMin || 0) >= 10 || (d.steps || 0) >= t.steps || sessionsOn(state, k).some((s) => (s.sec || 0) >= 480);
 };
 const loggedAny = (state, k) => {

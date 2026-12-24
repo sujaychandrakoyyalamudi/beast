@@ -42,6 +42,7 @@ export function defaultState() {
       sound: true,
       loud: false, // true: audible in Silent Mode, but pauses other apps' music
       voice: true,
+      haptics: true, // a light tick on button taps (recent iOS only)
       weather: false,
       place: '',
       lat: null,
@@ -79,8 +80,9 @@ export function defaultState() {
 function merge(base, over) {
   // deep-merge plain objects so fields added in newer versions appear in old saves
   if (over === undefined) return base;
-  if (over == null || typeof over !== 'object' || Array.isArray(over)) return over;
-  if (base == null || typeof base !== 'object' || Array.isArray(base)) return over;
+  if (base == null || typeof base !== 'object') return over;
+  if (Array.isArray(base)) return Array.isArray(over) ? over.filter((x) => x != null) : base; // a list stays a list, without holes
+  if (over == null || typeof over !== 'object' || Array.isArray(over)) return base; // a section stays a section
   const out = { ...base };
   for (const k of Object.keys(over)) out[k] = merge(base[k], over[k]);
   return out;
@@ -89,6 +91,9 @@ function merge(base, over) {
 function migrate(s) {
   // future schema changes go here: if (s.v < 2) { ...; s.v = 2; }
   s.v = VERSION;
+  if (s.live && !(s.live.session && s.live.logs)) s.live = null;
+  if (!(s.program.week >= 1)) s.program.week = 1;
+  if (s.profile.goalDate && !/^\d{4}-\d\d-\d\d$/.test(s.profile.goalDate)) s.profile.goalDate = '';
   return s;
 }
 
@@ -140,7 +145,36 @@ async function idb(mode, fn) {
 
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 
+/** Reload to pick up data that arrived from elsewhere, but never in a tight loop: at most once every `gap` ms per tab.
+    Returns 0 after reloading, the ms still to wait when it is too soon, -1 when it cannot keep count (no reload). */
+function reloadOnce(why, gap) {
+  try {
+    const k = 'beast:reload:' + why;
+    const wait = gap - (Date.now() - Number(sessionStorage.getItem(k) || 0));
+    if (wait > 0) return wait;
+    sessionStorage.setItem(k, String(Date.now()));
+  } catch {
+    return -1;
+  }
+  location.reload();
+  return 0;
+}
+
+let missed = null; // the second copy could not be read at launch: { at: savedAt of the copy we started with }
+
 async function mirror() {
+  if (missed) {
+    // look again before writing over a copy we never saw
+    const d = await idb('readonly', (s) => s.get('state'));
+    const newer = looksValid(d) && (d.savedAt || 0) > missed.at;
+    missed = null;
+    if (newer) {
+      store.state = hydrate(d);
+      store.saveNow();
+      if (reloadOnce('adopt', 60000) !== 0) window.dispatchEvent(new Event('hashchange')); // no reload: redraw with the data
+      return;
+    }
+  }
   const copy = JSON.parse(JSON.stringify(store.state));
   const day = dayKey();
   await idb('readwrite', (s) => {
@@ -197,10 +231,12 @@ export const store = {
       }
     } catch {
       mirrorOk = false;
+      missed = { at: doc?.savedAt || 0 };
     }
     this.state = doc ? hydrate(doc) : defaultState();
     booted = true;
     if (source === 'idb') this.saveNow();
+    if (missed) mirrorTimer = setTimeout(() => store.mirrorNow(), 3000); // look once more soon
     return { found: !!doc, source };
   },
 
@@ -286,6 +322,7 @@ export const store = {
     this.state = defaultState();
     try {
       localStorage.removeItem(KEY);
+      localStorage.removeItem('beast:wx'); // the cached forecast holds the position
     } catch {
       /* ignore */
     }
@@ -364,4 +401,15 @@ if (typeof document !== 'undefined') {
     if (document.hidden) flush();
   });
   window.addEventListener('pagehide', flush);
+  // another tab saved: take its data over instead of writing ours on top later
+  let tabTimer = 0;
+  const takeOver = () => {
+    clearTimeout(tabTimer);
+    if (store.state.live) return;
+    const wait = reloadOnce('tab', 3000);
+    if (wait > 0) tabTimer = setTimeout(takeOver, wait + 50); // just reloaded: take the newer copy in a moment
+  };
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY && e.newValue) takeOver();
+  });
 }

@@ -102,7 +102,7 @@ export const view = {
           <button class="btn pri block mt16" data-act="go" data-code="PRIMER" data-hap>${icon('play')} Morning primer</button>`);
       if (plan.kind === 'weekdone') {
         const from = addDays(st.start, 7);
-        return wrap(html`<div class="row g12 mt8"><span class="td-tick">${icon('trophy')}</span><div class="grow"><div class="h2">Week ${st.week} complete</div><p class="muted sm">Week ${st.week + 1} starts ${DOW_LONG[weekday(from)]}.</p></div></div>
+        return wrap(html`<div class="row g12 mt8"><span class="td-tick">${icon('trophy')}</span><div class="grow"><div class="h2">Week ${st.week} complete</div><p class="muted sm">${s.program.reentryWeek ? `Week ${st.week} continues` : `Week ${st.week + 1} starts`} ${DOW_LONG[weekday(from)]}.</p></div></div>
           <div class="row g8 mt16"><button class="btn grow" data-act="routine" data-id="active_recovery">Active recovery</button><button class="btn grow" data-act="quick">Bonus Quick 10</button></div>`);
       }
       const i = sessionInfo(next);
@@ -241,7 +241,7 @@ export const view = {
     mount(
       ctx.root,
       html`${planCard()}
-        ${sick ? html`<div class="note mt12">${icon('bed')}<div>${sick === 'sick' ? 'Sick day: rest is the plan. Your streak is frozen.' : sick === 'travel' ? 'Travel mode: protein, a walk, water.' : 'Reset week: log, walk, two short workouts.'} <button class="linkbtn td-inline" data-act="nav" data-to="fuel">Change</button></div></div>` : ''}
+        ${sick && sick !== 'recharge' ? html`<div class="note mt12">${icon('bed')}<div>${sick === 'sick' ? 'Sick day: rest is the plan. Your streak is frozen.' : sick === 'travel' ? 'Travel mode: protein, a walk, water.' : 'Reset week: log, walk, two short workouts.'} <button class="linkbtn td-inline" data-act="nav" data-to="fuel">Change</button></div></div>` : ''}
         ${review && review.due ? html`<button class="card tap mt12 td-review" data-act="nav" data-to="fuel/review"><div class="row g12"><span class="ico">${icon('list')}</span><div class="grow"><div class="t b">${review.title}</div><div class="sm muted">One minute: what worked, what next.</div></div>${icon('right', 'chev')}</div></button>` : ''}
         <div class="pl-sec">${lateNight ? "Yesterday's habits" : "Today's habits"} <span>${streak.days ? `${plural(streak.days, 'day')} in a row` : ''}</span></div>
         <div class="list">${habitRows()}${weightRow()}</div>
@@ -305,6 +305,7 @@ export const view = {
               store.update((st2) => {
                 const rec = dayRec(st2, fk);
                 rec.walkMin = m;
+                rec.walkGoal = N.walkTarget(st2);
                 if (Number.isFinite(steps) && steps >= 0) rec.steps = Math.min(steps, 99999);
                 else delete rec.steps;
               });

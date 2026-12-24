@@ -99,7 +99,7 @@ export const view = {
               ? field('Height', html`<div class="row g8"><input class="input" data-f="ft" value="${typed.ft}" inputmode="numeric" maxlength="1" aria-label="Feet" /><span class="muted">ft</span><input class="input" data-f="inch" value="${typed.inch}" inputmode="numeric" maxlength="2" aria-label="Inches" /><span class="muted">in</span></div>`)
               : field('Height (cm)', input('cm', typed.cm, 'inputmode="numeric" maxlength="3"'))}
           </div>
-          ${calm ? '' : field(`Weight today (${wUnit()})`, input('w', typed.w, 'inputmode="decimal" maxlength="6"'), 'A rough number is fine. You can weigh in properly tomorrow morning.')}`;
+          ${calm ? '' : field(`${fresh ? 'Weight today' : 'Starting weight'} (${wUnit()})`, input('w', typed.w, 'inputmode="decimal" maxlength="6"'), fresh ? 'A rough number is fine. You can weigh in properly tomorrow morning.' : "Your weight when you started. Log today's weight on the Today screen.")}`;
       },
 
       goal: () => {
@@ -274,7 +274,7 @@ export const view = {
           if (p.goalKg > p.weightKg + 0.5) return 'This plan is built for losing fat while building muscle. Set a goal at or below your weight today.';
           if (p.goalKg < lowestGoal() - 0.5) return `The lowest goal the app plans for at your height is ${wText(lowestGoal())}.`;
         }
-        if (p.goalDate && diffDays(dayKey(), p.goalDate) < 14) return 'Pick a date at least two weeks away, or clear it.';
+        if (p.goalDate && p.goalDate !== s0.profile.goalDate && diffDays(dayKey(), p.goalDate) < 14) return 'Pick a date at least two weeks away, or clear it.';
       }
       if (id === 'day') {
         if (!p.wake || !p.bed) return 'Set both times.';

@@ -41,6 +41,7 @@ let topBack = null;
 let byGo = false;
 let depth = 0;
 let renderedDay = dayKey();
+let renderedAt = 0;
 let pendingUpdate = null;
 const scrollMemo = new Map();
 
@@ -60,13 +61,13 @@ const browserOk = () => {
 
 /** Bring derived state up to date: the program week (passed, repeated, time off) and the food defaults. */
 function sync() {
-  store.update(
-    (s) => {
-      ensureFuel(s);
-      if (s.onboarded && !s.live) rollWeek(s, dayKey());
-    },
-    { silent: true },
-  );
+  try {
+    const s = store.state;
+    ensureFuel(s);
+    if (s.onboarded && !s.live && rollWeek(s, dayKey())) store.save();
+  } catch (e) {
+    console.error(e); // a damaged save must never keep the app on the start screen
+  }
 }
 
 function parseHash() {
@@ -152,6 +153,7 @@ function gate(route) {
 function render({ keepScroll = false } = {}) {
   const route = parseHash();
   let key = gate(route);
+  if (key !== 'play') sync();
   if (!(key in ROUTES)) key = '';
   const view = ROUTES[key];
   const restore = keepScroll ? viewEl.scrollTop : !byGo && scrollMemo.has(route.path) ? scrollMemo.get(route.path) : 0;
@@ -177,6 +179,7 @@ function render({ keepScroll = false } = {}) {
   }
   current = { key, path: route.path, view };
   renderedDay = dayKey();
+  renderedAt = Date.now();
   const ctx = {
     root: page,
     params: route.params,
@@ -203,7 +206,9 @@ function render({ keepScroll = false } = {}) {
   }
 }
 
-const isBusy = () => !!store.state.live || (current && current.key === 'play');
+/** True while a sheet is open or a field has the cursor: a redraw or reload would lose what was typed. */
+const typing = () => !!document.querySelector('.sheet') || !!document.activeElement?.matches?.('input, textarea, select');
+const isBusy = () => !!store.state.live || !current || current.key === 'play' || current.key === 'welcome' || typing();
 
 window.addEventListener('hashchange', () => {
   if (current) scrollMemo.set(current.path, viewEl.scrollTop);
@@ -212,10 +217,8 @@ window.addEventListener('hashchange', () => {
 
 document.addEventListener('visibilitychange', () => {
   // the app can stay open for days: redraw when the date has changed
-  if (!document.hidden && current && dayKey() !== renderedDay && current.key !== 'play') {
-    sync();
-    render({ keepScroll: true });
-  }
+  if (document.hidden || !current || current.key === 'play' || current.key === 'welcome') return;
+  if (dayKey() !== renderedDay || (Date.now() - renderedAt > 15 * 60e3 && !typing())) render({ keepScroll: true });
 });
 
 async function boot() {

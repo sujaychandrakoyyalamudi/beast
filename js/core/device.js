@@ -45,9 +45,11 @@ export async function exportFile(text, filename, type = 'application/json') {
 export async function readPickedFile(input) {
   const file = input.files?.[0];
   if (!file) return null;
-  const text = await file.text();
-  input.value = ''; // so the same file can be chosen again
-  return text;
+  try {
+    return await file.text();
+  } finally {
+    input.value = ''; // so the same file can be chosen again
+  }
 }
 
 export async function copyText(text) {

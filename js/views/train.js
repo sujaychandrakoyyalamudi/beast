@@ -84,7 +84,7 @@ export const view = {
       });
       const need = st.need;
       return html`<div class="card hero tr-week">
-          <div class="row between"><div class="eyebrow">Week ${st.week} of 26${st.looping ? ' · bonus round' : ''} · ${st.phase.name}</div>${st.light ? html`<span class="tag sky">Light week</span>` : st.attempt > 1 ? html`<span class="tag amber">Again</span>` : ''}</div>
+          <div class="row between"><div class="eyebrow">Week ${st.week}${st.looping ? ' · bonus round' : ' of 26'} · ${st.phase.name}</div>${st.light ? html`<span class="tag sky">Light week</span>` : st.attempt > 1 ? html`<span class="tag amber">Again</span>` : ''}</div>
           <p class="mt8 tr-head">${def.headline || st.phase.purpose}</p>
           <div class="tr-days mt12">${days.map((d) => html`<span class="${trained.has(d) ? 'on' : ''}${d === k ? ' today' : ''}"><i></i>${DOW[weekday(d)].charAt(0)}</span>`)}</div>
           <div class="row between mt12 sm"><span class="muted">${st.passed ? 'Week passed' : `${st.credits} of ${need} sessions`}</span><span class="muted">${st.daysLeft > 1 ? `${st.daysLeft} days left` : st.daysLeft === 1 ? 'Last day of the week' : ''}</span></div>
