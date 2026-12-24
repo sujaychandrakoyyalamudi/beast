@@ -1094,7 +1094,7 @@ function player(ctx) {
   const wake = () => {
     if (!needTap && live() && live().started) unlockAudio();
   };
-  root.addEventListener('pointerdown', wake, true);
+  root.addEventListener('click', wake, true); // click, not pointerdown: a finger only counts as a gesture once it lifts
 
   const onVis = () => {
     const l = live();
@@ -1125,7 +1125,7 @@ function player(ctx) {
     clearInterval(iv);
     off();
     root.removeEventListener('input', onInput);
-    root.removeEventListener('pointerdown', wake, true);
+    root.removeEventListener('click', wake, true);
     document.removeEventListener('visibilitychange', onVis);
     killFig();
     hush();

@@ -152,8 +152,8 @@ const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeou
 function reloadOnce(why, gap) {
   try {
     const k = 'beast:reload:' + why;
-    const wait = gap - (Date.now() - Number(sessionStorage.getItem(k) || 0));
-    if (wait > 0) return wait;
+    const age = Date.now() - Number(sessionStorage.getItem(k) || 0);
+    if (age >= 0 && age < gap) return gap - age; // a negative age: the clock was set back, so do not wait for hours
     sessionStorage.setItem(k, String(Date.now()));
   } catch {
     return -1;
@@ -405,13 +405,28 @@ if (typeof document !== 'undefined') {
   window.addEventListener('pagehide', flush);
   // another tab saved: take its data over instead of writing ours on top later
   let tabTimer = 0;
+  /** This tab's player runs the workout, and no other tab has saved it as finished. (Every tab holds a copy of state.live.) */
+  const playing = () => {
+    if (!store.state.live || !location.hash.startsWith('#/play')) return false;
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      return !!d.live || d.sessions.length <= store.state.sessions.length;
+    } catch {
+      return true;
+    }
+  };
   const takeOver = () => {
     clearTimeout(tabTimer);
-    if (store.state.live) return;
+    if (playing()) return;
+    store.save.cancel(); // this copy is the older one now: a waiting save must not go on top while the page unloads
     const wait = reloadOnce('tab', 3000);
     if (wait > 0) tabTimer = setTimeout(takeOver, wait + 50); // just reloaded: take the newer copy in a moment
   };
   window.addEventListener('storage', (e) => {
-    if (e.key === KEY && e.newValue) takeOver();
+    if (e.key !== KEY) return;
+    if (e.newValue) return takeOver();
+    store.save.cancel(); // erased in another tab: forget it here too, or this tab writes it all back
+    store.state = defaultState();
+    location.reload();
   });
 }

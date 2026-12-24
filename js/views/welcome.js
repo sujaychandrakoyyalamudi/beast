@@ -11,7 +11,7 @@ import { openSheet, toast } from '../ui/sheet.js';
 import { mark } from '../ui/mark.js';
 import { PROGRAM } from '../data/program.js';
 import { questionsFor, allAnswered, judge, healthNotes } from '../logic/health.js';
-import { ensureFuel, tdee, deficitKcal, isMaintenance, proteinGrams, kcalFloor, isCalm } from '../logic/nutrition.js';
+import { ensureFuel, tdee, deficitKcal, isMaintenance, proteinGrams, kcalFloor, isCalm, currentKg } from '../logic/nutrition.js';
 import { roundPos } from '../logic/weather.js';
 
 const FLOWS = {
@@ -67,7 +67,9 @@ export const view = {
     const wText = (kg, dp = 0) => `${round(wLb() ? kg * LB : kg, dp)} ${wUnit()}`;
     const lowestGoal = () => 20 * (d.profile.heightCm / 100) ** 2;
     /** Already at or below the lowest weight the app plans for: no weight loss is planned, the goal is today's weight. */
-    const under = () => d.profile.weightKg < lowestGoal() + 0.5;
+    // the weight now: while editing, the weight field holds the starting weight
+    const nowKg = () => (fresh ? d.profile.weightKg : currentKg({ ...s0, profile: d.profile }));
+    const under = () => nowKg() < lowestGoal() + 0.5;
 
     /* ---------------------------------------------------------- steps */
 
@@ -268,11 +270,12 @@ export const view = {
       }
       if (id === 'goal') {
         if (!calm && under()) {
-          p.goalKg = p.weightKg;
+          p.goalKg = nowKg();
           fill();
         } else if (!calm) {
           if (!(p.goalKg >= 35 && p.goalKg <= 250)) return 'Enter a goal weight.';
-          if (p.goalKg > p.weightKg + 0.5) return 'This plan is built for losing fat while building muscle. Set a goal at or below your weight today.';
+          // a goal left as it was passes: it may already be reached
+          if ((fresh || p.goalKg !== s0.profile.goalKg) && p.goalKg > nowKg() + 0.5) return 'This plan is built for losing fat while building muscle. Set a goal at or below your weight today.';
           if (p.goalKg < lowestGoal() - 0.5) return `The lowest goal the app plans for at your height is ${wText(lowestGoal())}.`;
         }
         if (p.goalDate && p.goalDate !== s0.profile.goalDate && diffDays(dayKey(), p.goalDate) < 14) return 'Pick a date at least two weeks away, or clear it.';
