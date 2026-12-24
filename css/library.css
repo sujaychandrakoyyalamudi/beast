@@ -1,0 +1,331 @@
+/* Exercise library and exercise page (js/views/library.js, js/views/exercise.js). Every selector starts with .lib- */
+
+/* -------------------------------------------------------------- library */
+/* -6px: #view has 6 px of padding above the page, and rows must not show through that strip */
+.lib-bar {
+  position: sticky;
+  top: -6px;
+  z-index: 5;
+  margin: -6px -16px 0;
+  padding: 6px 16px 4px;
+  background: var(--bg);
+}
+.lib-find {
+  display: flex;
+  gap: 8px;
+}
+.lib-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.lib-box > .ic {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  color: var(--text3);
+  pointer-events: none;
+}
+.lib-box .input {
+  padding: 0 50px 0 46px;
+}
+.lib-box .input::-webkit-search-cancel-button {
+  display: none;
+}
+.lib-x {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+}
+.lib-fbtn {
+  width: 52px;
+  height: 52px;
+}
+.lib-fbtn.on {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+.lib-chips.scroll {
+  align-items: center;
+  padding: 10px 16px 4px;
+}
+.lib-chips .chip,
+.lib-pick .chip {
+  position: relative;
+}
+/* 44 px tall touch area around a 36 px chip */
+.lib-chips .chip::after,
+.lib-pick .chip::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.lib-first.pl-sec {
+  margin-top: 0;
+}
+.lib-seg button {
+  height: 44px;
+}
+.lib-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+  margin: 2px 4px 6px;
+  color: var(--text3);
+  font-size: 13.5px;
+}
+.lib-count .linkbtn {
+  margin: -8px;
+  padding: 14px 8px;
+}
+.lib-row {
+  padding: 9px 14px 9px 10px;
+  min-height: 82px;
+}
+.lib-row > .thumb {
+  position: relative;
+}
+.lib-row .lib-dots {
+  margin-top: 7px;
+}
+.lib-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 14px;
+  margin-top: 4px;
+}
+.lib-meta .lib-dots {
+  margin-top: 0;
+}
+.lib-in {
+  color: var(--lime);
+  font: 700 12px/1 var(--font);
+}
+.lib-t {
+  color: var(--text);
+}
+.lib-planned .lib-in {
+  display: none;
+}
+.lib-dots {
+  display: flex;
+  gap: 4px;
+}
+.lib-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line2);
+}
+.lib-dots i.on {
+  background: var(--lime);
+}
+.lib-orb {
+  display: block;
+  width: 60%;
+  aspect-ratio: 1;
+  margin: 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(200, 255, 77, 0.6), rgba(200, 255, 77, 0.18) 72%);
+}
+
+/* ------------------------------------------------------- exercise page */
+.lib-stage {
+  cursor: pointer;
+}
+.lib-ctl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 8px 0 14px;
+}
+.lib-cap {
+  flex: 1;
+  min-width: 0;
+  padding-left: 4px;
+  color: var(--text2);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.lib-slow {
+  font-size: 14px;
+}
+.lib-slow.on {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+.lib-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.lib-tags .lib-dots {
+  gap: 3px;
+  margin-left: 2px;
+}
+.lib-tags .lib-dots i {
+  width: 5px;
+  height: 5px;
+}
+.lib-jump {
+  position: relative;
+  border: 0;
+}
+.lib-jump::after {
+  content: '';
+  position: absolute;
+  inset: -11px -4px;
+}
+.lib-jump .ic {
+  width: 13px;
+  height: 13px;
+}
+.lib-ul li:last-child {
+  padding-bottom: 0;
+}
+.lib-cues {
+  padding: 4px 16px;
+}
+.lib-cues > div {
+  padding: 11px 0;
+  font: 750 19px/1.25 var(--font-r);
+  letter-spacing: -0.01em;
+}
+.lib-cues > div + div {
+  border-top: 1px solid var(--line);
+}
+.lib-slip {
+  align-items: flex-start;
+}
+.lib-bad,
+.lib-fix {
+  display: flex;
+  gap: 9px;
+  line-height: 1.35;
+}
+.lib-bad {
+  font-weight: 700;
+}
+.lib-fix {
+  margin-top: 4px;
+  color: var(--text2);
+}
+.lib-bad .ic,
+.lib-fix .ic {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.lib-bad .ic {
+  color: var(--rose);
+}
+.lib-fix .ic {
+  color: var(--lime);
+}
+.lib-fact {
+  align-items: flex-start;
+}
+.lib-txt {
+  margin-top: 2px;
+  color: var(--text);
+  line-height: 1.38;
+}
+.lib-safe {
+  background: rgba(255, 182, 72, 0.13);
+  color: var(--text);
+  font-size: 15px;
+}
+.lib-safe .ic {
+  color: var(--amber);
+}
+.lib-dir {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 2px;
+  color: var(--text2);
+  font: 600 13px/1.2 var(--font);
+}
+.lib-dir .ic {
+  width: 15px;
+  height: 15px;
+  color: var(--lime);
+}
+.lib-ladder + .lib-ladder {
+  margin-top: 12px;
+}
+.lib-lhead {
+  padding: 15px 16px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.lib-track {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+}
+.lib-track i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--card2);
+}
+.lib-track .mine {
+  background: #55617a;
+}
+.lib-track .now {
+  background: var(--lime);
+}
+.lib-rung {
+  align-items: flex-start;
+}
+.lib-rung.here {
+  background: rgba(200, 255, 77, 0.07);
+}
+.lib-step {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--card2);
+  color: var(--text2);
+  font: 800 14px/1 var(--font-r);
+}
+.lib-step .ic {
+  width: 15px;
+  height: 15px;
+}
+.lib-rung.here .lib-step {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+.lib-also {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 4px 0;
+}
+.lib-also > .sm {
+  margin-right: 2px;
+}
+.lib-miss {
+  width: 64px;
+  height: 64px;
+  margin: 6px auto 0;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: var(--card2);
+  color: var(--text2);
+}
+.lib-miss .ic {
+  width: 28px;
+  height: 28px;
+}

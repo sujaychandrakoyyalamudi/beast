@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BEAST pose lab (dev tool)</title>
+    <link rel="stylesheet" href="../css/rig.css" />
+    <style>
+      body { background: #0b0d10; color: #cfd6e0; font: 12px/1.3 system-ui, sans-serif; margin: 10px; }
+      .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin-bottom: 8px; }
+      .name { width: 92px; flex: none; font-weight: 700; color: #c8ff4d; word-break: break-word; }
+      .name small { display: block; color: #7d8898; font-weight: 400; }
+      .cell { width: var(--cw, 190px); flex: none; background: #12161c; border-radius: 10px; overflow: hidden; position: relative; }
+      .cell .cap { position: absolute; left: 6px; top: 4px; font-size: 10px; color: #8d98a9; }
+      .cell svg { aspect-ratio: 1.25; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="lab.js"></script>
+  </body>
+</html>

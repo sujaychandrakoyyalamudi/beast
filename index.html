@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BEAST</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BEAST">
+<!-- Read once, when the app is added to the Home Screen: do not change it later. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#090b0e">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<meta name="description" content="A private, offline calisthenics and daily-habits coach that lives on your phone.">
+<link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=1">
+<link rel="apple-touch-startup-image" href="./splash/launch-1206x2622.png?v=1"
+  media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="./splash/launch-1320x2868.png?v=1"
+  media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="./splash/launch-1179x2556.png?v=1"
+  media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="stylesheet" href="./css/app.css">
+<link rel="stylesheet" href="./css/rig.css">
+<link rel="stylesheet" href="./css/views.css">
+<link rel="stylesheet" href="./css/fuel.css">
+<link rel="stylesheet" href="./css/progress.css">
+<link rel="stylesheet" href="./css/library.css">
+<script type="module" src="./js/app.js"></script>
+</head>
+<body>
+<div id="app" class="bare">
+  <!-- The header must be in the page from the start, opaque and full width (keeps the iOS status bar clean). -->
+  <header class="topbar" id="topbar"><div class="tb"><div class="tb-main"><div class="tb-title">BEAST</div></div></div></header>
+  <main id="view">
+    <div class="page boot">
+      <svg class="boot-mark" viewBox="0 0 512 512" aria-hidden="true"><path fill="#c8ff4d" fill-rule="evenodd" d="M150 104h132c52 0 92 36 92 84 0 30-15 54-40 68 34 13 56 42 56 78 0 52-42 90-100 90H150zM214 162v64h62c20 0 34-13 34-32s-14-32-34-32zM214 282v84h72c25 0 42-17 42-42s-17-42-42-42z"/></svg>
+      <noscript><p class="muted center">BEAST needs JavaScript to run.</p></noscript>
+    </div>
+  </main>
+  <nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
+</div>
+<input type="file" id="import-file" accept=".json,application/json" hidden>
+</body>
+</html>

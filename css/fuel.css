@@ -1,0 +1,689 @@
+/* Fuel tab: only what the design system does not have. Every selector starts with .fu- */
+
+/* small targets get a 44 px hit area without growing */
+.fu-hit {
+  position: relative;
+}
+.fu-hit::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: max(100%, 46px);
+  transform: translateY(-50%);
+}
+.fu-chips .chip {
+  height: 44px;
+  min-width: 48px;
+  padding: 0 15px;
+  justify-content: center;
+  border-radius: 14px;
+}
+.fu-chips .chip.on .dim {
+  color: inherit;
+}
+.fu-chips.scroll {
+  scroll-padding: 16px;
+}
+.fu-insheet.chips.scroll {
+  margin: 8px -20px 0;
+  padding: 0 20px 2px;
+}
+.fu-seg button {
+  height: 44px;
+  padding: 0 4px;
+}
+.fu-slots button {
+  font-size: 13px;
+}
+.fu-block {
+  display: block;
+}
+.fu-pad {
+  padding: 0 4px;
+}
+.fu-tel {
+  color: var(--lime);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fu-head.fu-head {
+  margin-top: 22px;
+}
+.fu-mb {
+  margin-bottom: 12px;
+}
+.fu-card {
+  color: var(--text);
+}
+.fu-wide {
+  width: 100%;
+}
+.fu-clip {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fu-last li:last-child {
+  padding-bottom: 0;
+}
+.fu-sos {
+  background: rgba(167, 139, 250, 0.18);
+  color: #cdbcff;
+}
+.fu-violet {
+  background: rgba(167, 139, 250, 0.22);
+  color: #ddd2ff;
+}
+.fu-star {
+  color: var(--text3);
+}
+.fu-star.on {
+  color: var(--amber);
+}
+
+/* ---- hero */
+.fu-rings .val {
+  transition: stroke-dashoffset 0.9s var(--ease);
+}
+.fu-rings .fu-b {
+  stroke: var(--sky);
+}
+.fu-left {
+  font-size: 30px;
+  line-height: 1.05;
+}
+.fu-key {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 13px/1.2 var(--font);
+  color: var(--text2);
+}
+.fu-sky {
+  background: var(--sky);
+}
+.fu-num {
+  display: block;
+  margin-top: 3px;
+  color: var(--text2);
+  font-size: 15px;
+}
+.fu-num b {
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--text);
+}
+.fu-line {
+  display: block;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--text2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+/* ---- rows with their own + button */
+.fu-row {
+  padding: 0 10px 0 0;
+  gap: 4px;
+}
+.fu-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 60px;
+  padding: 10px 6px 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.fu-main:active {
+  opacity: 0.7;
+}
+.fu-tight {
+  min-height: 44px;
+  padding: 0;
+}
+.fu-main .t,
+.fu-main .s {
+  display: block;
+}
+.fu-main .t {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.fu-main .s {
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--text2);
+}
+.fu-main .v {
+  color: var(--text);
+  font-size: 17px;
+}
+.fu-plus {
+  color: var(--lime);
+  transition: transform 0.08s, background 0.2s, color 0.2s;
+}
+.fu-plus.fu-ok {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+.fu-entry {
+  min-height: 52px;
+  padding: 9px 16px;
+}
+.fu-entry .v {
+  color: var(--text);
+}
+.fu-group {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 16px 4px;
+}
+.fu-group ~ .fu-group {
+  border-top: 1px solid var(--line);
+}
+.fu-group + .item::before {
+  display: none;
+}
+.fu-in {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 14px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.28);
+}
+.fu-in .fu-main {
+  min-height: 52px;
+  padding: 6px 0;
+}
+.fu-min {
+  font-size: 28px;
+  line-height: 1;
+  color: var(--violet);
+}
+
+/* ---- water */
+.fu-segs {
+  display: flex;
+  gap: 4px;
+}
+.fu-segs i {
+  flex: 1;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--card2);
+  transition: background 0.25s;
+}
+.fu-segs i.on {
+  background: var(--sky);
+}
+.fu-rose i.on {
+  background: var(--rose);
+}
+.fu-drink {
+  width: 52px;
+  height: 52px;
+  border-radius: 17px;
+  background: var(--sky);
+  color: #06202e;
+}
+.fu-of {
+  font-size: 20px;
+  color: var(--text2);
+}
+
+/* ---- plates (no-numbers mode) */
+.fu-plates {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.fu-plate {
+  min-height: 74px;
+  padding: 10px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card2);
+  color: var(--text2);
+  font: 600 11.5px/1.2 var(--font);
+  transition: transform 0.08s, background 0.2s;
+}
+.fu-plate:active {
+  transform: scale(0.95);
+}
+.fu-plate.on {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+
+/* ---- times, checklists, facts */
+.fu-times li {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 10px;
+  padding: 9px 0;
+  line-height: 1.35;
+}
+.fu-times li:first-child {
+  padding-top: 0;
+}
+.fu-times li:last-child {
+  padding-bottom: 0;
+}
+.fu-times li + li {
+  border-top: 1px solid var(--line);
+}
+.fu-times li > b {
+  color: var(--violet);
+  font-variant-numeric: tabular-nums;
+}
+.fu-check i {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 2px solid var(--line2);
+  color: transparent;
+}
+.fu-check i .ic {
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+.fu-check.on i {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--on-lime);
+}
+.fu-check.on .t {
+  color: var(--text3);
+  text-decoration: line-through;
+}
+.fu-day {
+  min-height: 48px;
+  padding: 9px 16px;
+}
+.fu-slot {
+  width: 72px;
+  flex: none;
+  color: var(--text2);
+  font-size: 13.5px;
+}
+.fu-inline {
+  min-height: 32px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--lime);
+  font: 600 15px/1.3 var(--font);
+  text-align: left;
+}
+.fu-heat {
+  width: 104px;
+  height: 28px;
+  flex: none;
+  justify-content: center;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.fu-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.fu-stat {
+  font-size: 22px;
+  line-height: 1.15;
+}
+.fu-hands {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+.fu-gray > i {
+  background: #566173;
+}
+.fu-mint > i {
+  background: var(--mint);
+}
+.fu-step {
+  gap: 4px;
+}
+.fu-step button {
+  width: 48px;
+  height: 48px;
+}
+.fu-step .v {
+  min-width: 84px;
+  font-size: 30px;
+}
+
+/* ---- log page */
+.fu-search .chips.scroll {
+  margin-top: 10px;
+}
+.fu-search {
+  position: sticky;
+  top: -6px;
+  z-index: 5;
+  margin: 0 -16px;
+  padding: 6px 16px 10px;
+  background: var(--bg);
+}
+.fu-field {
+  position: relative;
+}
+.fu-field > .ic {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  color: var(--text3);
+}
+.fu-field .input {
+  padding: 0 50px 0 46px;
+}
+.fu-field .input::-webkit-search-cancel-button {
+  display: none;
+}
+.fu-field .iconbtn {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+}
+
+/* ---- soda plan */
+.fu-path li {
+  position: relative;
+  padding: 0 0 18px 28px;
+}
+.fu-path li:last-child {
+  padding-bottom: 0;
+}
+.fu-path li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--line2);
+}
+.fu-path li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 20px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--line);
+}
+.fu-path .on::before {
+  background: var(--lime);
+  box-shadow: 0 0 0 4px rgba(200, 255, 77, 0.18);
+}
+.fu-path .done::before {
+  background: var(--lime2);
+}
+.fu-path .tag {
+  margin-left: 8px;
+}
+
+/* ---- craving timer and breathing */
+.fu-dots {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 14px;
+}
+.fu-dots i {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--card2);
+}
+.fu-dots i.on {
+  background: var(--violet);
+}
+.fu-opts {
+  gap: 10px;
+}
+.fu-opts button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.fu-opts button {
+  min-height: 66px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text);
+  font: 600 15px/1.25 var(--font);
+  text-align: left;
+  transition: transform 0.08s, background 0.15s;
+}
+.fu-opts button:active {
+  transform: scale(0.97);
+  background: var(--card2);
+}
+.fu-opts .ic {
+  color: var(--violet);
+}
+.fu-opts .on {
+  background: rgba(167, 139, 250, 0.2);
+  box-shadow: inset 0 0 0 1.5px var(--violet);
+}
+.fu-level {
+  position: relative;
+  min-height: 58px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--text);
+  font: 600 16px/1.2 var(--font);
+  text-align: left;
+}
+.fu-level i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(167, 139, 250, 0.2);
+}
+.fu-level b,
+.fu-level span {
+  position: relative;
+}
+.fu-level b {
+  font: 800 20px/1 var(--font-r);
+  color: var(--violet);
+}
+.fu-breath {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 8px auto;
+  display: grid;
+  place-items: center;
+}
+.fu-breath svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.fu-breath circle {
+  fill: none;
+  stroke: var(--card2);
+  stroke-width: 9;
+}
+.fu-breath .val {
+  stroke: var(--violet);
+  stroke-linecap: round;
+}
+.fu-orb {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, rgba(167, 139, 250, 0.62), rgba(92, 200, 255, 0.2) 72%);
+  transform: scale(0.86);
+  transition: transform 1s cubic-bezier(0.4, 0, 0.4, 1);
+}
+.fu-orb.fu-still {
+  opacity: 0.4;
+  transform: scale(0.8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fu-orb {
+    transform: none !important;
+    opacity: var(--o, 0.86);
+    transition: opacity 1.4s ease !important;
+  }
+}
+.fu-words {
+  position: relative;
+  max-width: 150px;
+  font: 700 17px/1.25 var(--font);
+  text-wrap: balance;
+}
+.fu-clock .num {
+  font-size: 46px;
+  line-height: 1.05;
+}
+.fu-prompt {
+  min-height: 48px;
+  margin: 12px auto 0;
+  max-width: 320px;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--text2);
+}
+.fu-end {
+  padding-top: 20px;
+}
+.fu-badge {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--on-lime);
+}
+.fu-badge .ic {
+  width: 42px;
+  height: 42px;
+}
+
+/* ---- weekly check-in */
+.fu-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 12px;
+  color: var(--text2);
+}
+.fu-week i {
+  width: 32px;
+  height: 32px;
+  margin: 0 auto 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card2);
+  color: var(--on-lime);
+}
+.fu-week .on i {
+  background: var(--lime);
+}
+.fu-week .ic {
+  width: 17px;
+  height: 17px;
+  stroke-width: 3;
+}
+.fu-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+}
+.fu-lines span {
+  color: var(--text2);
+}
+.fu-lines b {
+  text-align: right;
+}
+.fu-rates {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.fu-rates button {
+  min-height: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card2);
+  color: var(--text2);
+  font: 600 12px/1.2 var(--font);
+}
+.fu-rates b {
+  font: 800 20px/1 var(--font-r);
+  color: var(--text);
+}
+.fu-rates .on,
+.fu-rates .on b {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+.fu-choice {
+  padding: 13px 15px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card2);
+  text-align: left;
+}
+.fu-choice span {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--text2);
+}
+.fu-choice.on {
+  box-shadow: inset 0 0 0 2px var(--lime);
+}

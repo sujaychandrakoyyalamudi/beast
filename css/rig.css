@@ -1,0 +1,47 @@
+/* Exercise figure (js/rig/rig.js) */
+.rig {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  --rig-shoe: #3a4453;
+  --rig-shoefar: #2a313c;
+  --rig-cloth: #343d4b;
+  --rig-clothfar: #272e39;
+  --rig-hair: #2b3340;
+  --rig-hl: #c8ff4d;
+  --rig-floor: #1a1f27;
+  --rig-line: #364050;
+  --rig-prop: #2a3240;
+  --rig-proptop: #46536a;
+}
+.rig .shoe { fill: var(--rig-shoe); }
+.rig .shoefar { fill: var(--rig-shoefar); }
+.rig .cloth { fill: var(--rig-cloth); }
+.rig .clothfar { fill: var(--rig-clothfar); }
+.rig .hair { fill: var(--rig-hair); }
+.rig .eye { fill: #1b2029; }
+.rig .hl {
+  stroke: var(--rig-hl);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  animation: rig-pulse 1.6s ease-in-out infinite;
+}
+.rig .shadow { fill: #000; }
+.rig .floorfill { fill: var(--rig-floor); }
+.rig .floorline { stroke: var(--rig-line); stroke-width: 0.7; stroke-linecap: round; }
+.rig .mat { fill: #2a3548; }
+.rig .wall { fill: #171c24; }
+.rig .walledge { stroke: var(--rig-proptop); stroke-width: 1; }
+.rig .prop { fill: var(--rig-prop); }
+.rig .bag { fill: #4a5a78; stroke: #2f3a50; stroke-width: 0.5; }
+.rig .towel { fill: #8fa0bb; }
+.rig .proptop { fill: var(--rig-proptop); }
+.rig.nohl .hl { display: none; }
+@keyframes rig-pulse {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.68; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rig .hl { animation: none; }
+}
