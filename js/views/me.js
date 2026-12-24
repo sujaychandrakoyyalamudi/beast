@@ -7,7 +7,7 @@ import { heightText, kgText, weightLb } from '../core/units.js';
 import { unlockAudio, beep, say, haptics } from '../core/audio.js';
 import { exportFile, readPickedFile, copyText, openInSafari, isStandalone, isIOS, appVersion } from '../core/device.js';
 import { openSheet, confirmSheet, toast } from '../ui/sheet.js';
-import { getWeather, findPlaces } from '../logic/weather.js';
+import { getWeather, findPlaces, roundPos } from '../logic/weather.js';
 import { isCalm } from '../logic/nutrition.js';
 
 const SLOTS = Array.from({ length: 36 }, (_, i) => minToHm(5 * 60 + i * 30)); // 05:00 ... 22:30, one calendar file each
@@ -217,7 +217,7 @@ export const view = {
         onMount(body, close) {
           const res = $('#me-res', body);
           const pick = (place, lat, lon) => {
-            store.update((x) => Object.assign(x.settings, { weather: true, place, lat, lon }));
+            store.update((x) => Object.assign(x.settings, { weather: true, place, lat: roundPos(lat), lon: roundPos(lon) }));
             close();
             getWeather(store.state.settings, { force: true }).finally(() => alive && ctx.refresh());
           };
@@ -244,7 +244,7 @@ export const view = {
               if (!navigator.geolocation) return toast('Location is not available here.');
               mount(res, html`<p class="muted sm">Asking iOS for your location...</p>`);
               navigator.geolocation.getCurrentPosition(
-                (pos) => pick('', pos.coords.latitude, pos.coords.longitude),
+                (pos) => pick('My location', pos.coords.latitude, pos.coords.longitude),
                 () => mount(res, html`<p class="muted sm">No location. Search for your town instead.</p>`),
                 { enableHighAccuracy: false, timeout: 15000, maximumAge: 3600e3 },
               );
@@ -275,7 +275,7 @@ export const view = {
               store.update((x) => {
                 if (data.local && typeof data.local === 'object') x.local = data.local;
                 const w = data.settings || {};
-                if (typeof w.lat === 'number' && typeof w.lon === 'number') Object.assign(x.settings, { weather: w.weather !== false, place: String(w.place || ''), lat: w.lat, lon: w.lon });
+                if (typeof w.lat === 'number' && typeof w.lon === 'number') Object.assign(x.settings, { weather: w.weather !== false, place: String(w.place || ''), lat: roundPos(w.lat), lon: roundPos(w.lon) });
               });
               close();
               toast('Setup code applied');

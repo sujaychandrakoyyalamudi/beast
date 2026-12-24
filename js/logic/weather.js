@@ -6,6 +6,8 @@ import { GUIDE } from '../data/program.js';
 const KEY = 'beast:wx';
 const MAX_AGE = 30 * 60 * 1000;
 const r2 = (x) => Math.round(x * 100) / 100;
+/** A position as the app keeps it: two decimals, about 1 km. The forecast needs no more, so no more is stored. */
+export const roundPos = (x) => (typeof x === 'number' && Number.isFinite(x) ? r2(x) : null);
 
 const TEXT = [
   [[0], 'Clear'],

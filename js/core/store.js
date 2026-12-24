@@ -94,6 +94,8 @@ function migrate(s) {
   if (s.live && !(s.live.session && s.live.logs)) s.live = null;
   if (!(s.program.week >= 1)) s.program.week = 1;
   if (s.profile.goalDate && !/^\d{4}-\d\d-\d\d$/.test(s.profile.goalDate)) s.profile.goalDate = '';
+  // a position is kept at two decimals (about 1 km): all the forecast needs
+  for (const k of ['lat', 'lon']) s.settings[k] = typeof s.settings[k] === 'number' && Number.isFinite(s.settings[k]) ? Math.round(s.settings[k] * 100) / 100 : null;
   return s;
 }
 

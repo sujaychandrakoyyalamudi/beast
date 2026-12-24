@@ -12,6 +12,7 @@ import { mark } from '../ui/mark.js';
 import { PROGRAM } from '../data/program.js';
 import { questionsFor, allAnswered, judge, healthNotes } from '../logic/health.js';
 import { ensureFuel, tdee, deficitKcal, isMaintenance, proteinGrams, kcalFloor, isCalm } from '../logic/nutrition.js';
+import { roundPos } from '../logic/weather.js';
 
 const FLOWS = {
   '': ['hello', 'you', 'health', 'result', 'goal', 'day', 'train', 'gear', 'plan'], // health first: its answers decide what is asked next
@@ -457,6 +458,7 @@ export const view = {
       const pick = (src, keys) => Object.fromEntries(Object.entries(src || {}).filter(([k]) => keys.includes(k)));
       Object.assign(d.profile, pick(data.profile, ['name', 'sex', 'age', 'heightCm', 'weightKg', 'goalKg', 'goalDate', 'goalLabel', 'units', 'weightUnit', 'activity', 'daysPerWeek', 'trainDays', 'trainTime', 'wake', 'bed']));
       Object.assign(d.settings, pick(data.settings, ['weather', 'place', 'lat', 'lon', 'pace', 'loud']));
+      for (const k of ['lat', 'lon']) d.settings[k] = roundPos(d.settings[k]);
       if (data.local && typeof data.local === 'object') d.local = data.local;
       if (!Array.isArray(d.profile.trainDays)) d.profile.trainDays = [...DEFAULT_DAYS[3]];
       fill();
