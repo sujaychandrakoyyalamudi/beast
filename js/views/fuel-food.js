@@ -3,9 +3,15 @@ import { html, mount, on, plural } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { store } from '../core/store.js';
 import { openSheet, toast } from '../ui/sheet.js';
-import { LOW_MONEY, MEALS, MEAL_TAGS, OUT, SALTY_NOTE, SAVINGS, SHOP, SHOP_NOTE, STAPLES, WEEK } from '../data/nutrition.js';
+import { LOW_MONEY, MEALS, MEAL_TAGS, OUT, SALTY_NOTE, SALT_BP, SAVINGS, SHOP, SHOP_NOTE, STAPLES, WEEK } from '../data/nutrition.js';
 import * as N from '../logic/nutrition.js';
 import { amountSheet, fmt, line, mealRow, note, pick, slotName, toggleFav, usd } from './fuel-ui.js';
+
+/** Calories or protein of one sample day, summed from its recipes (to the nearest 5 for calories). */
+const dayTotal = (d, k) => {
+  const sum = d.eat.reduce((a, [, id, n = 1]) => a + (N.foodById(null, id)?.[k] || 0) * n, 0);
+  return k === 'kcal' ? Math.round(sum / 5) * 5 : Math.round(sum);
+};
 
 /* ---------------------------------------------------------------- meal ideas */
 
@@ -102,7 +108,7 @@ export function mealPage(ctx, id) {
       <div class="sec"><div class="sec-h"><div class="h2">Ingredients</div><span class="muted sm">${m.serves > 1 ? `for ${m.serves} servings` : 'for 1'}</span></div><div class="card"><ul class="bul fu-last">${m.ing.map((x) => html`<li>${x}</li>`)}</ul></div></div>
       <div class="sec"><div class="sec-h"><div class="h2">Steps</div></div><div class="card"><ol class="steps fu-last">${m.steps.map((x) => html`<li>${calm ? x.replace(/ ?\([^)]*calor[^)]*\)/, '') : x}</li>`)}</ol></div></div>
       ${m.keep ? html`<div class="mt12">${note(m.keep, 'clock')}</div>` : ''}
-      ${m.tags.includes('salty') ? html`<div class="mt12">${note(calm ? 'Over 1,000 mg of sodium.' : SALTY_NOTE)}</div>` : ''}`,
+      ${m.tags.includes('salty') ? html`<div class="mt12">${note(`${calm ? 'Over 1,000 mg of sodium.' : SALTY_NOTE} ${SALT_BP}`)}</div>` : ''}`,
   );
   return on(ctx.root, 'click', {
     log: () => amountSheet(N.foodById(s, id), { slot: slotFor(m) }),
@@ -149,7 +155,7 @@ export function shopPage(ctx) {
       ${STAPLES.map((g) => html`<div class="sec-h fu-head"><span class="eyebrow">${g.name}</span></div><div class="list">${g.items.map((x) => html`<div class="item"><span class="grow"><span class="t fu-block">${x.n}</span><span class="s fu-block">${calm && x.x ? '' : x.why}</span>${x.pd && !calm ? html`<span class="tag lime mt4">${x.pd} g protein per $1</span>` : ''}</span><span class="v">${x.e ? '~' : ''}${usd(x.usd)}</span></div>`)}</div>`)}`,
     week: () => html`<div class="card mt12"><div class="h3">Cook three times, eat all week</div><ol class="steps fu-last mt12">${WEEK.cook.map((x) => html`<li><b>${x.when}.</b> ${x.make}. ${x.meals.map((id) => html`<button class="fu-inline fu-hit" data-act="meal" data-id="${id}">Recipe${x.meals.length > 1 ? `: ${N.mealById(id).name}` : ''}</button> `)}</li>`)}</ol></div>
       ${calm ? '' : html`<p class="muted sm mt12 fu-pad">${WEEK.about}</p>`}
-      ${WEEK.days.map((d) => html`<div class="sec-h fu-head"><span class="eyebrow">${d.d}</span>${calm ? '' : html`<span class="xs muted">${fmt(d.kcal)} cal · ${d.p} g protein</span>`}</div><div class="list">${d.eat.map(([slot, id, n], i) => {
+      ${WEEK.days.map((d) => html`<div class="sec-h fu-head"><span class="eyebrow">${d.d}</span>${calm ? '' : html`<span class="xs muted">${fmt(dayTotal(d, 'kcal'))} cal · ${dayTotal(d, 'p')} g protein</span>`}</div><div class="list">${d.eat.map(([slot, id, n], i) => {
         const x = N.foodById(null, id);
         const recipe = N.mealById(id);
         return html`<${recipe ? 'button' : 'div'} class="item fu-day" ${recipe ? html`data-act="meal" data-id="${id}"` : ''}><span class="fu-slot">${d.eat[i - 1]?.[0] === slot ? '' : slotName(slot)}</span><span class="grow t">${n > 1 ? `${n} × ` : ''}${x.name}</span>${recipe ? icon('right', 'chev') : ''}</${recipe ? 'button' : 'div'}>`;

@@ -5,6 +5,7 @@ import { dayKey, addDays, diffDays, weekday, hmToMin, minToHm, fmtTime, nowMin, 
 import { dayRec, dayView } from '../core/store.js';
 import { clamp, round, uid } from '../core/dom.js';
 import { weekDef } from './program.js';
+import { healthDone, walkingOnHold } from './health.js';
 import { ADJUST, AT_GOAL, FOODS, HABITS, HABITS_CALM, MEALS, OUT, PHASE, ROLLOUT, ROLLOUT_REPEAT, SAFETY, SLOTS, SODA, STREAK, TIPS, WALK_MIN } from '../data/nutrition.js';
 
 const roundTo = (x, n) => Math.round(x / n) * n;
@@ -61,7 +62,8 @@ export function deficitKcal(p, kg, d, offset = 0) {
   return roundTo(Math.max(t - deficit, kcalFloor(p, kg)), 50);
 }
 
-export const proteinGrams = (p) => clamp(roundTo(2 * p.goalKg, 5), 80, 220);
+/** 2 g per kg of goal weight. For very heavy bodies the goal is capped at a BMI of 27: muscle needs the protein, extra fat does not. */
+export const proteinGrams = (p) => clamp(roundTo(2 * Math.min(p.goalKg, 27 * (p.heightCm / 100) ** 2), 5), 80, 220);
 export function macros(p, kcal) {
   const male = p.sex !== 'female';
   const protein = proteinGrams(p);
@@ -99,7 +101,7 @@ export function canEvaluate(p, n, lastEvaluated = 2) {
  */
 export function evaluate(s) {
   const out = (rule, o = {}) => ({ rule, offset: 0, steps: 0, ...o });
-  if (s.nowCount < 4 || s.refCount < 4) return out('need_data');
+  if (s.nowCount < 3 || s.refCount < 3) return out('need_data'); // the app asks for three weigh-ins a week
   if (s.paused) return out('paused');
   const loss = (s.refKg - s.nowKg) / 2;
   const pct = (100 * loss) / s.nowKg;
@@ -110,7 +112,7 @@ export function evaluate(s) {
   if (s.adherence < 0.8) return out('fix_habit_first');
   if (s.waistDeltaCm != null && s.waistDeltaCm <= -1) return out('recomposition');
   if (pct < 0.2 && s.slowBefore && s.atFloor) return out('maintenance_break');
-  if (s.stepTarget < 10000) return out('add_steps', { steps: Math.min(1500, 10000 - s.stepTarget) });
+  if (s.stepTarget < 10000) return out('add_steps', { steps: Math.min(1000, 10000 - s.stepTarget) });
   if (s.atFloor) return out('accept_slower');
   return out('trim_food', { offset: pct < 0.2 && s.slowBefore ? -150 : -100 });
 }
@@ -297,11 +299,13 @@ export function phaseOn(state, k = dayKey()) {
   const p = planOf(state, k);
   const brk = breakOn(state, k);
   if (brk === 'sick' || brk === 'reset' || brk === 'recharge') return brk;
+  if (state.health?.flags?.preg) return 'hold'; // never a calorie cut in pregnancy, while breastfeeding or soon after a birth
   const mode = modeOf(state);
   if (mode !== 'cut') return mode;
   if (p.goalDate && k > p.goalDate) return 'passed';
   const [from] = weekRange(state, weekNo(state, k), k); // judged once a week so it cannot flip from day to day
   const kg = currentKg(state, from);
+  if (maintenanceKcal(p, kg, fuelOf(state).target?.offset || 0) <= kcalFloor(p, kg)) return 'hold'; // nothing to cut: the body uses no more than the floor
   if (p.goalKg > state.profile.weightKg + 1 && kg < p.goalKg - 0.5) return 'build';
   if (kg <= p.goalKg) return 'goal';
   if (inEventWindow(p, k)) return 'event';
@@ -334,7 +338,7 @@ export function confirmMedical(state, k = dayKey()) {
 
 function lockOf(state) {
   if (isCalm(state)) return { locked: 'ed', reason: null };
-  if (!state.health?.done) return { locked: 'health', reason: 'todo' };
+  if (!healthDone(state)) return { locked: 'health', reason: 'todo' };
   if (state.health.flags?.medical && state.fuel?.medicalOk?.for !== yesList(state)) return { locked: 'health', reason: 'medical' };
   return { locked: null, reason: null };
 }
@@ -744,19 +748,21 @@ const RESET_HABITS = ['log', 'walk'];
 /** Habit ids that count on day k when the roll-out has reached week `roll`. */
 function activeHabits(state, roll, k) {
   const brk = breakOn(state, k);
+  const noWalk = walkingOnHold(state); // chest pain, fainting or breathlessness: no walking goals until a doctor agrees
+  const drop = (ids) => (noWalk ? ids.filter((id) => id !== 'walk') : ids);
   if (brk === 'sick') return SICK_HABITS;
-  if (brk === 'travel') return TRAVEL_HABITS;
-  if (brk === 'reset') return RESET_HABITS;
+  if (brk === 'travel') return drop(TRAVEL_HABITS);
+  if (brk === 'reset') return drop(RESET_HABITS);
   const f = fuelOf(state);
   const calm = isCalm(state);
   const soda = !calm && !f.soda.off && f.soda.base !== 0 && (f.soda.base != null || sodaBase(state, k) != null);
-  const list = HABITS.filter((h) => h.week <= roll && (h.id !== 'soda' || soda) && !(calm && h.id === 'kitchen')).map((h) => h.id);
+  const list = HABITS.filter((h) => h.week <= roll && (h.id !== 'soda' || soda) && !(calm && h.id === 'kitchen') && !(noWalk && h.id === 'walk')).map((h) => h.id);
   const shown = list.filter((id) => !f.hidden.includes(id));
   return shown.length >= Math.min(3, list.length) ? shown : list;
 }
 
 const weighed = (state, k) => weighIns(state, k, k).length > 0;
-const enoughWeighIns = (state, k) => weighIns(state, addDays(k, -6), k).length >= 4;
+const enoughWeighIns = (state, k) => weighIns(state, addDays(k, -6), k).length >= 3;
 const lateKcal = (state, k) => sum(dayView(state, k).foods.filter((x) => x.late).map((x) => x.kcal));
 
 /** One habit on one day: { done, auto, progress, hint() }. over = the day is finished (past days, or after kitchen close). */

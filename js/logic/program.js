@@ -85,7 +85,8 @@ export function applyResult(ladder, st, log, flags, week) {
     topStreak: hitTop ? st.topStreak + 1 : 0,
     missStreak: missed ? st.missStreak + 1 : 0,
   };
-  const spaced = calibrating || st.lastUp === null || log.day - st.lastUp >= 7;
+  // a week between level-ups, except while the first sessions find the level; added weight always waits the week
+  const spaced = (calibrating && !r.load) || st.lastUp === null || log.day - st.lastUp >= 7;
   if (hitTop && spaced && !week.eventFreeze && (log.rating === 'easy' || s.topStreak >= 2)) {
     let up = nextRung(ladder, st.rung, 1, flags);
     if (ladder.fast_start && calibrating && log.rating === 'easy') up = nextRung(ladder, up, 1, flags);
@@ -153,10 +154,16 @@ function mapRung(id, results) {
 export function ladderState(state, id) {
   const flags = flagsOf(state);
   const saved = state.program.ladders[id];
-  const st = saved ? { ...fresh(saved.rung), ...saved } : fresh(mapRung(id, {}));
+  let st = saved ? { ...fresh(saved.rung), ...saved } : fresh(mapRung(id, {}));
+  // No safe door frame but a checked table: body rows live on the table levels (5 and up). Building a session,
+  // finishing it and listing the levels must all see the same level, so the rule sits here.
+  if (id === 'pull_row' && !flags.doorframe_ok && flags.table_ok && st.rung < 5) st = { ...fresh(5), exposures: st.exposures, lastUp: st.lastUp };
   const n = normalise(LADDERS[id], st.rung, flags);
   return n === st.rung ? st : { ...fresh(n), exposures: st.exposures, lastUp: st.lastUp };
 }
+
+/** False when a ladder cannot be trained with today's equipment (body rows with neither door frame nor table). */
+const usableNow = (id, flags) => !(id === 'pull_row' && !flags.doorframe_ok && !flags.table_ok);
 
 /** Turn test results into rungs. A retest can raise a rung, never lower it (unless allowLower: after 4+ weeks off). */
 export function applyTest(state, results, { allowLower = false, today = dayKey() } = {}) {
@@ -191,7 +198,7 @@ export function ladderList(state) {
       range: range(ladder, st, flags),
       last: st.lastSets,
       tried: st.exposures,
-      active: (ladder.first_used_week || 1) <= w,
+      active: (ladder.first_used_week || 1) <= w && usableNow(id, flags),
       load: r.load || null,
       perSide: !!r.per_side,
     };
@@ -291,6 +298,9 @@ export function weekStatus(state, today = dayKey()) {
     return { code, done: i >= 0 };
   });
   let next = plan.find((x) => !x.done)?.code || null;
+  // the day after a full-body session, the shorter 4th session goes first when it is still open this week
+  const yesterday = addDays(today, -1);
+  if (next && P.core_sessions.includes(next) && plan.some((x) => x.code === 'D' && !x.done) && state.sessions.some((s) => s.d === yesterday && P.core_sessions.includes(s.code))) next = 'D';
   if (next && ev.lightOnly && !['A', 'B'].includes(next)) {
     // last days before the event: only light A or B
     const lastCore = [...state.sessions].reverse().find((s) => s.code === 'A' || s.code === 'B');
@@ -366,7 +376,7 @@ export function rollWeek(state, today = dayKey()) {
   const last = lastTraining(state);
   if (last) {
     const off = diffDays(last, today);
-    const level = off >= 28 ? 3 : off >= 14 ? 2 : off >= 7 ? 1 : 0;
+    const level = off >= 56 ? 4 : off >= 28 ? 3 : off >= 14 ? 2 : off >= 7 ? 1 : 0;
     if (level) {
       if (p.weekStart !== today) {
         p.weekStart = today; // the week restarts on the day you come back
@@ -381,12 +391,17 @@ export function rollWeek(state, today = dayKey()) {
           p.reentryWeek = true;
         }
         if (level >= 3 && prev < 3) {
-          p.testDue = true; // 28+ days: test again and restart the phase
+          p.testDue = true; // 28+ days: a gentle test, one easy week, then the phase starts over
           p.retestLower = true;
-          p.reentryWeek = false;
+          p.reentry = 0;
+          p.reentryWeek = true;
           const ph = phaseOf(p.week);
           if (p.week <= LAST) p.week = ph.weeks[0];
           else if (p.week > LAST + 1) p.week -= tplWeek(p.week) - ph.weeks[0];
+          p.attempt = 1;
+        }
+        if (level >= 4 && prev < 4) {
+          p.week = 1; // 8+ weeks: the whole program starts over
           p.attempt = 1;
         }
         p.brk = { last, level };
@@ -404,15 +419,23 @@ export function todayPlan(state, today = dayKey()) {
   const y1 = trainedOn(addDays(today, -1));
   const y2 = trainedOn(addDays(today, -2));
   const remaining = st.plan.filter((x) => !x.done).length;
-  const isTrainDay = (state.profile.trainDays || []).includes(weekday(today));
-  const behind = remaining > 0 && remaining >= Math.ceil(st.daysLeft / 2);
+  const days = state.profile.trainDays || [];
+  const isTrainDay = days.includes(weekday(today));
+  let daysAfter = 0; // chosen training days still to come in this program week
+  for (let i = 1; i < st.daysLeft; i++) if (days.includes(weekday(addDays(today, i)))) daysAfter++;
+  // behind: the chosen days that are left cannot hold what is open, so any day is a training day
+  const behind = remaining > (isTrainDay ? 1 : 0) + daysAfter;
+  // Two full-body sessions on back-to-back days: when the chosen days still to come can hold what is open, rest today.
+  const core = (c) => P.core_sessions.includes(c);
+  const coreYesterday = state.sessions.some((s) => s.d === addDays(today, -1) && core(s.code));
+  const spare = coreYesterday && core(st.next) && daysAfter >= remaining;
   let kind;
   if (!st.started) kind = 'start';
   else if (trainedOn(today)) kind = 'done';
   else if (st.event.isDay) kind = 'event';
   else if (!st.next) kind = 'weekdone';
   else if (y1 && y2) kind = 'rest';
-  else if (isTrainDay || behind) kind = 'train';
+  else if (behind || (isTrainDay && !spare)) kind = 'train';
   else kind = y1 ? 'rest' : 'optional';
   return { kind, status: st, code: st.next, trainedYesterday: y1, twoInARow: y1 && y2, behind, remaining };
 }
@@ -441,11 +464,7 @@ function roundsFor(tpl, tw) {
 /** Which ladder fills a slot today (rows move to the backpack when there is no safe door frame). */
 function slotFor(state, id) {
   const flags = flagsOf(state);
-  if (id === 'pull_row' && !flags.doorframe_ok) {
-    if (!flags.table_ok) return { id: 'pull_load', st: ladderState(state, 'pull_load') };
-    const st = ladderState(state, 'pull_row');
-    return { id, st: st.rung >= 5 ? st : { ...fresh(5), exposures: st.exposures, lastUp: st.lastUp } };
-  }
+  if (!usableNow(id, flags)) return { id: 'pull_load', st: ladderState(state, 'pull_load') }; // the backpack row stands in
   return { id, st: ladderState(state, id) };
 }
 
@@ -577,7 +596,7 @@ export function buildSession(state, code, opts = {}) {
   const tpl = tplSet[real];
   const mode = opts.mode || 'full';
   const short2 = (p.reentry || 0) > 0; // 7-13 days off
-  const backWeek = !!p.reentryWeek; // 14-27 days off
+  const backWeek = !!p.reentryWeek; // 14 or more days off
   const lightDay = st.light || ev.lightOnly;
   const reduced = mode !== 'full' || short2 || backWeek;
   const tw = ev.lightOnly && !st.light ? lightWeekOf(phase) : st.tpl;
@@ -666,13 +685,13 @@ export function buildTest(state) {
     first,
     light: true,
     before: t.before,
-    howHard: first ? 'Stop each test with 1-2 clean reps left.' : 'Go to your last clean rep, never past it.',
+    howHard: first || state.program.retestLower ? 'Stop each test with 1-2 clean reps left.' : 'Go to your last clean rep, never past it.',
     stopIf: t.stop_all_tests_if,
     warmup: routineOf(t.warmup),
     rehearsal: (t.rehearsal || []).map((x) => ({ ex: x.ex, title: x.note || '', reps: x.reps })),
     tests: t.tests
       .filter((x) => x.id !== 'door_rows' || flags.doorframe_ok)
-      .map((x) => ({ ...x, cap: x.cap && typeof x.cap === 'object' ? (first ? x.cap.day_1 : x.cap.later) : x.cap })),
+      .map((x) => ({ ...x, cap: x.cap && typeof x.cap === 'object' ? (first || state.program.retestLower ? x.cap.day_1 : x.cap.later) : x.cap })),
     cooldown: routineOf(t.cooldown),
   };
   session.estMin = estimateMin(session);
@@ -714,6 +733,7 @@ export function buildQuick(state, id) {
   const q = P.quick10[id];
   const flags = flagsOf(state);
   const stations = (q.stations || []).map((s) => {
+    if (s.ex === 'doorframe-row' && !flags.doorframe_ok) return { ex: 'backpack-row', title: '', note: 'light bag, 15 s each side' }; // no checked frame
     if (!s.slot) return { ex: s.ex, title: '', note: s.note || '' };
     const slot = slotFor(state, s.slot);
     const ladder = LADDERS[slot.id];

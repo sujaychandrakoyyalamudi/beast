@@ -5,12 +5,12 @@ import { html, raw, mount, on, $, clock, clamp, dur, plural } from '../core/dom.
 import { icon } from '../core/icons.js';
 import { unlockAudio, beep, say, hush, keepAwake, haptics, Countdown, stopAudio } from '../core/audio.js';
 import { reducedMotion } from '../core/device.js';
-import { weightLb } from '../core/units.js';
+import { weightLb, oneUnit } from '../core/units.js';
 import { openSheet, confirmSheet, toast } from '../ui/sheet.js';
 import { Figure, figureSVG } from '../rig/rig.js';
 import { compileSteps, stepSeconds } from '../logic/steps.js';
 import { exAnim, exName, exInfo } from '../logic/exinfo.js';
-import { finishSession, weekStatus, ladderList } from '../logic/program.js';
+import { finishSession, weekStatus, ladderList, flagsOf } from '../logic/program.js';
 import { PROGRAM, GUIDE } from '../data/program.js';
 
 /** Put a built session on stage and open the player. */
@@ -147,7 +147,7 @@ function player(ctx) {
     const s = steps[i];
     if (dir > 0 && s.engine && s.engine.set === 0 && s.engine.idx === 0 && elapsedMs() / 60000 > PROGRAM.time_guard.clock_at_end_of_main_work_over_min) {
       i = steps.findIndex((x, k) => k > i && !x.engine && !x.inEngine);
-      toast('Past 32 minutes, so no Engine set today. The session still counts in full.', 4200);
+      toast(`Past ${PROGRAM.time_guard.clock_at_end_of_main_work_over_min} minutes, so no Engine set today. The session still counts in full.`, 4200);
     }
     save((x) => {
       x.i = i;
@@ -249,7 +249,7 @@ function player(ctx) {
             ? html`<div class="card mt12">
                 <div class="eyebrow">Pack your bag first</div>
                 ${bags.map((b) => html`<div class="row between mt8"><span class="sm">Block ${b.block}: ${b.loads.map((x) => x.title).join(', ')}</span><b class="num nowrap">${[...new Set(b.loads.map((x) => loadText({ kg: x.kg, lb: x.lb, each_hand: x.eachHand })))].join(' + ')}</b></div>`)}
-                <p class="xs dim mt8">${PROGRAM.bag_plan.between_blocks}</p>
+                <p class="xs dim mt8">${oneUnit(PROGRAM.bag_plan.between_blocks)}</p>
               </div>`
             : ''}
           <div class="mt12">${overview()}</div>
@@ -305,7 +305,7 @@ function player(ctx) {
         </div>
         <div class="pl-info">
           <div class="pl-name">${s.name}</div>
-          <div class="pl-note">${[s.hint, s.note].filter(Boolean).join(' · ')}</div>
+          <div class="pl-note">${oneUnit([s.hint, s.note].filter(Boolean).join(' · '))}</div>
         </div>
         <div class="pl-grow"></div>
         <div class="pl-time num${s.easy ? ' easy' : ''}" id="pl-time">${clock(s.sec)}</div>
@@ -390,7 +390,7 @@ function player(ctx) {
         </div>
         <div class="pl-info">
           <div class="pl-name">${s.name}</div>
-          <div class="pl-note">${s.note}</div>
+          <div class="pl-note">${oneUnit(s.note)}</div>
         </div>
         <div class="pl-grow"></div>
         <div class="pl-meta" id="pl-cyc">${plural(s.cycles, 'round')}</div>
@@ -479,7 +479,7 @@ function player(ctx) {
         </div>
         <div class="pl-info">
           <div class="pl-name">${swap ? exName(swap) : s.name}</div>
-          <div class="pl-note">${swap ? (swap === s.ex ? 'Easier version for today' : 'Swapped in for today') : s.variant}</div>
+          <div class="pl-note">${swap ? (swap === s.ex ? 'Easier version for today' : 'Swapped in for today') : oneUnit(s.variant)}</div>
         </div>
         <div class="pl-grow"></div>
         ${hold
@@ -693,7 +693,7 @@ function player(ctx) {
         </div>
         <div class="pl-info">
           <div class="pl-name">${s.name}</div>
-          <div class="pl-note">${t.how}</div>
+          <div class="pl-note">${oneUnit(t.how)}</div>
           ${t.stop_if ? html`<div class="pl-note amber">Stop when ${t.stop_if}.</div>` : ''}
         </div>
         <div id="pl-test" class="mt12"></div>
@@ -905,7 +905,7 @@ function player(ctx) {
         ${info && info.setup ? html`<div class="pl-sec">Set up</div><ul class="bul">${li(info.setup)}</ul>` : ''}
         ${info && info.steps ? html`<div class="pl-sec">Do it</div><ol class="steps">${li(info.steps)}</ol>` : ''}
         ${info && info.cues ? html`<div class="pl-sec">Think</div><ul class="bul">${li(info.cues)}</ul>` : ''}
-        ${info && info.mistakes && info.mistakes.length ? html`<div class="pl-sec">Common mistakes</div><ul class="bul">${info.mistakes.map((m) => html`<li><b>${m.bad}.</b><br />${m.fix}</li>`)}</ul>` : card.avoid ? html`<div class="pl-sec">Avoid</div><p>${card.avoid}</p>` : ''}
+        ${info && info.mistakes && info.mistakes.length ? html`<div class="pl-sec">Common mistakes</div><ul class="bul">${info.mistakes.map((m) => html`<li><b>${m.bad}.</b><br />${m.fix}</li>`)}</ul>` : card.avoid ? html`<div class="pl-sec">Avoid</div><p>${oneUnit(card.avoid)}</p>` : ''}
         ${info && info.breathing ? html`<div class="pl-sec">Breathing</div><p>${info.breathing}</p>` : ''}
         ${info && info.safety ? html`<div class="note mt16">${icon('shield')}<div>${info.safety}</div></div>` : ''}`,
       onClose: () => {
@@ -917,12 +917,16 @@ function player(ctx) {
   function cant() {
     const s = step();
     const card = PROGRAM.cards[s.ex] || {};
-    const swapId = card.swap && exAnim(card.swap) ? card.swap : null;
+    const flags = flagsOf(store.state);
+    // never offer a move whose equipment check has not passed: a failed frame or table means a fall backward
+    const unsafe = (id) => (/doorframe-row$/.test(id) && !flags.doorframe_ok) || (id === 'table-row' && !flags.table_ok);
+    let swapId = card.swap && exAnim(card.swap) ? card.swap : null;
+    if (swapId && unsafe(swapId)) swapId = s.ex !== 'superman-pull' && exAnim('superman-pull') ? 'superman-pull' : null;
     const scale = GUIDE.soreness_or_pain.scale;
     openSheet({
       title: "Can't do this today?",
       body: html`<p class="muted sm">A swap keeps the session going. Your level for this move stays where it is.</p>
-        ${swapId ? html`<button class="btn block mt12" data-act="swap" data-v="${swapId}">${icon('swap')} Swap in: ${exName(swapId)}</button>` : card.swap ? html`<button class="btn block mt12" data-act="swap" data-v="${s.ex}">${icon('swap')} Easier: ${card.swap}</button>` : ''}
+        ${swapId ? html`<button class="btn block mt12" data-act="swap" data-v="${swapId}">${icon('swap')} Swap in: ${exName(swapId)}</button>` : card.swap && !exAnim(card.swap) ? html`<button class="btn block mt12" data-act="swap" data-v="${s.ex}">${icon('swap')} Easier: ${card.swap}</button>` : ''}
         <button class="btn block mt8" data-act="drop">Skip this exercise today</button>
         <div class="pl-sec">If something hurts</div>
         <ul class="bul sm">${scale.map((x) => html`<li><b>Pain ${x.pain}:</b> ${x.then}</li>`)}</ul>

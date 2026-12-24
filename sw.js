@@ -1,6 +1,6 @@
 /* BEAST service worker: served next to index.html. Classic script, no imports.
    tools/stamp.mjs rewrites VERSION and PRECACHE before each commit — never edit them by hand. */
-const VERSION = 'b75438ef37';
+const VERSION = '2acc0d9d9a';
 const PREFIX = 'beast-'; // the origin is shared with other sites of the same host
 const CACHE = PREFIX + VERSION;
 const SCOPE = new URL('./', self.location).href;

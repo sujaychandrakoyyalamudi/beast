@@ -3,7 +3,7 @@ import { store } from '../core/store.js';
 import { html, raw, mount, on, $, plural } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { haptics } from '../core/audio.js';
-import { weightLb } from '../core/units.js';
+import { weightLb, oneUnit } from '../core/units.js';
 import { reducedMotion } from '../core/device.js';
 import { Figure } from '../rig/rig.js';
 import { ANIMS } from '../rig/anims.js';
@@ -32,6 +32,7 @@ const counted = (id, x) => (x.unit === 'reps' ? 'Reps' : x.cat === 'cardio' || x
 
 /* Tempo is lower-pause-lift. These moves start with the lift; all others start by lowering. */
 const LIFT_FIRST = new Set(['elbow-press', 'superman', 'prone-y-raise', 'step-up', 'glute-bridge', 'single-leg-glute-bridge', 'hip-thrust', 'calf-raise', 'single-leg-calf-raise', 'crunch', 'reverse-crunch', 'reverse-plank']);
+const JUMPS = new Set(['jump-squat', 'skater-hop', 'jumping-jack', 'jump-rope', 'burpee']);
 const PULL_FIRST = new Set(['superman-pull', 'doorframe-row', 'towel-row', 'table-row', 'backpack-row', 'backpack-curl']);
 const TEMPO_OF = {
   'reverse-snow-angel': (a, b, c) => `Sweep down for ${sec(a)}, then back up for ${sec(c)}.`,
@@ -85,8 +86,9 @@ function rungRow(l, r, before, imperial) {
   const locked = r.state === 'locked';
   const here = l.active && r.r === l.rung;
   const load = r.load ? `${imperial ? `${r.load.lb} lb` : `${r.load.kg} kg`}${r.load.each_hand ? ' each hand' : ''}` : '';
-  const amount = r.reps ? `${r.reps.join('-')} ${r.unit === 'sec' ? 'seconds' : 'reps'}${r.perSide ? ' each side' : ''}` : r.variant;
-  const more = locked ? LOCKED[r.why] || 'Not open yet' : r.reps && r.variant !== before ? r.variant.charAt(0).toUpperCase() + r.variant.slice(1) : '';
+  const variant = oneUnit(r.variant);
+  const amount = r.reps ? `${r.reps.join('-')} ${r.unit === 'sec' ? 'seconds' : 'reps'}${r.perSide ? ' each side' : ''}` : variant;
+  const more = locked ? LOCKED[r.why] || 'Not open yet' : r.reps && r.variant !== before ? variant.charAt(0).toUpperCase() + variant.slice(1) : '';
   return html`<div class="item lib-rung${here ? ' here' : ''}">
     <div class="lib-step">${locked ? icon('lock') : l.rungs.filter((x) => x.state !== 'locked' && x.r <= r.r).length}</div>
     <div class="grow">
@@ -104,7 +106,7 @@ function program(id, state) {
   const also = alsoIn(id);
   const { level } = EXERCISES[id];
   if (!ladders.length && !also.length) {
-    const why = id === 'chair-dip' && PROGRAM.checks.chair_dips;
+    const why = (id === 'chair-dip' && PROGRAM.checks.chair_dips) || (JUMPS.has(id) && 'This move has jumps, so it is not in the program. Wait until you have trained 8 weeks without joint pain.');
     return html`<div class="pl-sec">In your program</div>
       <div class="note">${icon(why ? 'x' : 'info')}<div>${why || `This move is not in the program. ${level <= 2 ? 'It is an extra for days when you want something different.' : `It is an extra for later, once level ${level - 1} moves feel easy.`}`}</div></div>`;
   }
@@ -235,7 +237,7 @@ function detail(ctx, id, x) {
         ${x.tempo ? fact('timer', 'amber', 'Tempo', tempoWords(id, x.tempo), `About ${sec(x.tempo.split('-').reduce((a, b) => a + +b, 0))} per rep.`) : ''}
       </div>
       ${x.safety ? html`<div class="note lib-safe mt12" id="lib-safety">${icon('shield')}<div>${x.safety}</div></div>` : ''}
-      ${card.avoid ? html`<div class="note mt12">${icon('x')}<div><b>Avoid:</b> ${card.avoid}</div></div>` : ''}
+      ${card.avoid ? html`<div class="note mt12">${icon('x')}<div><b>Avoid:</b> ${oneUnit(card.avoid)}</div></div>` : ''}
 
       ${next.length
         ? html`<div class="pl-sec">Too hard or too easy?</div>

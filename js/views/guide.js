@@ -11,7 +11,6 @@ import { fig, drawFigs, oneUnit } from './progress.js';
 import { gated, startRoutine } from '../ui/startflow.js';
 import { exName, hasEx } from '../logic/exinfo.js';
 import { testName } from '../logic/steps.js';
-import { tempText } from '../logic/weather.js';
 import { breakOn, isCalm, walkTarget } from '../logic/nutrition.js';
 import { buildIndoorWalk, buildRoutine, eventInfo, flagsOf, LADDERS } from '../logic/program.js';
 import { PROGRAM as P, GUIDE as G } from '../data/program.js';
@@ -40,7 +39,7 @@ const grid = (head, rows, { num: n = true, hot = -1, cls = '' } = {}) => html`<t
   ${rows.map((r) => html`<tr class="${r.here ? 'here' : ''}">${r.cells.map((x, i) => html`<td class="${n && i ? 'n' : ''}${i === hot ? ' hot' : ''}">${x}</td>`)}</tr>`)}
 </table>`;
 /** A row that opens. */
-const fold = (lead2, title, sub, body) => html`<details class="pg-fold"><summary>${lead2}<div class="grow"><div class="t">${title}</div>${sub ? html`<div class="s">${sub}</div>` : ''}</div>${icon('down', 'chev')}</summary><div class="in">${body}</div></details>`;
+const fold = (pic, title, sub, body) => html`<details class="pg-fold"><summary>${pic}<div class="grow"><div class="t">${title}</div>${sub ? html`<div class="s">${sub}</div>` : ''}</div>${icon('down', 'chev')}</summary><div class="in">${body}</div></details>`;
 const ico = (name, color = '') => html`<span class="ico ${color}">${icon(name)}</span>`;
 const row = (to, ic, color, title, sub) => html`<button class="item" data-act="go" data-to="${to}">${ico(ic, color)}<div class="grow"><div class="t">${title}</div>${sub ? html`<div class="s">${sub}</div>` : ''}</div>${icon('right', 'chev')}</button>`;
 const start = (act, id, ic, color, title, sub) => html`<button class="item" data-act="${act}" data-id="${id}" data-hap>${ico(ic, color)}<div class="grow"><div class="t">${title}</div><div class="s">${sub}</div></div><span class="pg-go">${icon('play')}</span></button>`;
@@ -121,7 +120,7 @@ const TOPICS = {
         <div class="pg-need pg-need0"><div class="b">Example: 8-12 reps</div><ol><li class="hit"><b>12</b><span>set 1</span></li><li class="hit"><b>10+</b><span>set 2</span></li><li class="hit"><b>10+</b><span>set 3</span></li></ol></div>
         ${soft('Set 1 reaches the top of the range. Sets 2 and 3 stay within 2 reps of it, or 5 seconds for holds. A 4th set is a bonus and never counts against you.')}
         ${h('The first three sessions')}
-        ${say('A new exercise settles fast: you can move up every session, and one miss is enough to step down. After that it is one level-up in 7 days at most.')}
+        ${say('A new exercise settles fast: you can move up every session, and one miss is enough to step down. After that it is one level-up in 7 days at most. Added weight always waits the 7 days, and loaded one-leg moves open with the later phases.')}
         ${h('When levels rest', 'rest')}
         ${bul(['Light weeks, and the last week of the program', 'Days with the easier version', 'Quick 10 sessions', 'The first sessions after a break', 'The last 14 days before your event', 'Days with only one set of an exercise'])}
         ${h('Stuck?', 'stuck')}
@@ -190,6 +189,8 @@ const TOPICS = {
         ${h('What a test changes')}
         ${say('If you can do more, your level moves up. A test never moves you down. The one exception: after 28 days or more without training it sets your levels fresh.')}
         ${say(`At ${L.testMax('chair_squats')} chair squats, ${L.testMax('door_rows')} door-frame rows, a ${L.testMax('plank_s')} s plank or ${L.testMax('sl_bridge')} bridges per side you stop. From there, your levels show the gains.`)}
+        ${h('Missed a test?')}
+        ${say('It comes first the next week, in place of session A.')}
         ${h('Extra: the one-mile walk')}
         ${say('On a walking day in the same week, walk 1 mile (1.6 km) briskly on flat ground. Write down your time and your pulse at the end. Faster at the same pulse means fitter.')}`;
     },
@@ -215,7 +216,7 @@ const TOPICS = {
         ['Bridges', ...gain('sl_bridge')],
         [`Toe touch (${cmUnit()})`, ...W.map((w) => cell('toe_touch_cm', w, (x) => `+${span(x.map((v) => (imperial() ? Math.round(cmShow(v, 2) * 2) / 2 : v)))}`))],
       ];
-      const kg = (x) => span(x.map((v) => (weightLb() ? Math.round(kgShow(-v, 2)) : -v)));
+      const kg = (x) => span(x.map((v) => (weightLb() ? Math.round(kgShow(-v, 2)) : Math.round(-v * 2) / 2)));
       const cm = (x) => span(x.map((v) => round(cmShow(-v, 2), 1)));
       const head = ['By week', ...W];
       return html`${lead('Steady, not spectacular. These are typical gains since day 1. They are a guide, not a target you must hit.')}
@@ -224,8 +225,8 @@ const TOPICS = {
         ${soft('Limit: many people reach the end of the test by then. From there, watch your levels.')}
         ${c.losing
           ? html`${h('Body: how much less')}
-            <div class="card">${grid(head, [{ cells: [`Weight (${kgUnit()})`, ...W.map((w) => kg(g[w].weight_kg))] }, { cells: [`Waist (${cmUnit()})`, ...W.map((w) => cm(g[w].waist_cm))] }], { hot, cls: 'tight' })}</div>
-            <div class="mt12">${rule('amber', 'Falling too fast?', `More than ${weightLb() ? '1.8 lb' : '0.8 kg'} a week for 2 weeks, or 2 exercises stepping back in the same 2 weeks: eat a little more, and do not add cardio.`)}</div>`
+            <div class="card">${grid(head, [{ cells: [`Weight (${kgUnit()})`, ...W.map((w) => kg(L.typicalKg(c.s, g[w].weight_kg)))] }, { cells: [`Waist (${cmUnit()})`, ...W.map((w) => cm(g[w].waist_cm))] }], { hot, cls: 'tight' })}</div>
+            <div class="mt12">${rule('amber', 'Falling too fast?', 'More than 1% of your body weight a week for 2 weeks, or 2 exercises stepping back in the same 2 weeks: eat a little more, and do not add cardio.')}</div>`
           : ''}
         ${h('Stretching takes longer')}
         ${timeline()}
@@ -278,7 +279,7 @@ const TOPICS = {
           ${rule('lime', 'Up to 6 days', 'Carry on where you are.')}
           ${rule('sky', '7 to 13 days', 'Same week, same levels. The first 2 sessions have one round less, and levels rest.')}
           ${rule('amber', '14 to 27 days', 'Every exercise goes one level down. One easy week: 2 rounds at most, stop with 4 reps left, no Engine. Then you carry on with the same week.')}
-          ${rule('rose', '28 days or more', 'Do the fitness test again and use its levels, even if they are lower. The phase you were in starts over.')}
+          ${rule('rose', '28 days or more', 'Do the fitness test again, stopping with 1 or 2 clean reps left, and use its levels even if they are lower. Then one easy week: 2 rounds at most, 4 reps left, no Engine. After that the phase you were in starts over. More than 8 weeks off? The program starts again at week 1.')}
         </div>
         ${soft('Strength comes back much faster than it was built. Going easy for a week costs you nothing.')}`;
     },
@@ -294,7 +295,7 @@ const TOPICS = {
         ${rule('rose', 'You feel ill', 'The illness rules decide. Fever or chest symptoms always mean rest.')}
         ${rule('rose', 'Joint pain of 4 or more out of 10', 'The pain rules come first.')}
         ${rule('amber', 'Under 5 hours of sleep, or drained', 'No full session. Pick Quick 10, Reset 10 or an easy 20-minute walk.')}
-        ${rule('amber', 'Very sore muscles', 'If it is 7 or more out of 10, or changes how you move: train other muscles today, or do active recovery.')}
+        ${rule('amber', 'Very sore muscles', 'If it is 7 or more out of 10, or changes how you move: rest today, or do active recovery. Every session here works the whole body.')}
         ${rule('sky', 'Under 6 hours of sleep, low energy or sore', 'The easier version: one round less, one more rep in reserve, no Engine. It counts in full, and your levels stay put.')}
         ${rule('lime', 'None of these', 'Go.')}`;
     },
@@ -355,7 +356,7 @@ const TOPICS = {
           <div class="k">Stop. Call 911 for:</div>
           ${bul(x.call_911.map((t) => capital(t.replace(' (heat stroke)', ''))))}
           <a href="tel:911">${icon('phone')} Call 911</a>
-          <p>Sit or lie down while you wait. Do not drive yourself.</p>
+          <p>Sit or lie down while you wait. Do not drive yourself. Outside the US, call your local emergency number.</p>
         </div>
         ${care('rose', 'Go to the ER now', x.go_to_the_ER_now)}
         ${care('amber', 'See a doctor today', x.same_day_care)}
@@ -385,7 +386,7 @@ const TOPICS = {
         ${say('Start with 10 minutes and add 5 minutes a day. After 1 to 2 weeks your body has adapted and full walks are fine again.')}
         ${h('Stop and cool down')}
         ${rule('amber', 'Dizzy, sick, cramps or chills', 'Stop, get into the shade or indoors, drink water and cool your skin.')}
-        ${rule('rose', 'Confusion, collapse or very hot skin', 'This can be heat stroke. Call 911.')}
+        ${rule('rose', 'Confusion, collapse or very hot skin', 'This can be heat stroke. Call 911, then cool the person with cold water or ice until help comes.')}
         ${h('Walk indoors instead')}
         ${say(`${G.indoor_swap.rounds} rounds of ${G.indoor_swap.steps[0].s / 60} minutes marching and ${G.indoor_swap.steps[1].s / 60} minute of step jacks. It counts as ${G.indoor_swap.counts_as_brisk_min} brisk minutes.`)}
         <div class="list mt12">${start('indoor', '', 'walk', 'mint', 'Indoor walk', '15 min, guided')}</div>`;

@@ -5,7 +5,7 @@ import { store } from '../core/store.js';
 import { html, mount, on, $, clamp, dur, plural, round } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { dayKey, addDays, diffDays, fmtDay, relDay, weekday, MONTHS, MONTHS_LONG, DOW_LONG } from '../core/dates.js';
-import { imperial, weightLb, kgShow, kgUnit, cmShow, cmUnit, cmRead, loadText } from '../core/units.js';
+import { imperial, weightLb, kgShow, kgUnit, cmShow, cmUnit, cmRead, loadText, oneUnit } from '../core/units.js';
 import { haptics } from '../core/audio.js';
 import { reducedMotion } from '../core/device.js';
 import { openSheet, confirmSheet, toast, ring } from '../ui/sheet.js';
@@ -45,7 +45,7 @@ const hours = (sec) => {
 const EFFORT = { easy: 'easy', solid: 'solid', hard: 'hard' };
 
 /** The program texts name both units ("45 cm / 18 in", "16 kg / 35 lb"): keep the one that is set. */
-export const oneUnit = (t) => t.replace(/([\d.-]+ (kg|cm|m)) \/ ([\d.-]+ (?:lb|in|ft))\b/g, (_, si, u, us) => ((u === 'kg' ? weightLb() : imperial()) ? us : si));
+export { oneUnit };
 
 const thumbs = new Map();
 const thumb = (ex) => {
@@ -189,7 +189,8 @@ export const view = {
 
     /** Text under the weight numbers: { tone, text }[] */
     function weightNotes() {
-      const lim = weightLb() ? '1.8 lb' : '0.8 kg';
+      const lim = `1% of your weight (about ${kgShow(w.limit, 1)} ${kgUnit()})`;
+      const k = (w.value || 80) / 80; // the pace words scale with body size
       const out = [];
       const say = (text, tone = '', ic = 'info') => out.push({ text, tone, ic });
       if (!w.isAvg) say(w.n < 3 ? 'Weigh in 3 times in 7 days to see your average and your pace.' : 'Too few weigh-ins in the last 7 days for an average. Three a week are enough.');
@@ -197,10 +198,10 @@ export const view = {
       else if (w.perWeek == null) say('One more week of weigh-ins shows your pace.');
       else if (w.way === 'lose') {
         if (w.toGo <= 0) say('Goal reached. From here the job is to hold it.');
-        else if (w.perWeek < -0.8) say(`Fast this week. Once is fine, much of it is water. If it stays above ${lim} next week, eat a little more.`);
-        else if (w.perWeek <= -0.2) say(`Good pace. Losing more than ${lim} a week would cost muscle.`);
-        else if (w.perWeek <= -0.08) say('Slow, but moving. Good sessions and enough protein matter more than speed.');
-        else if (w.perWeek < 0.15) say('Flat right now. Give it 2 to 3 weeks before you change anything.');
+        else if (w.perWeek < -w.limit) say(`Fast this week. Once is fine, much of it is water. If it stays above ${lim} next week, eat a little more.`);
+        else if (w.perWeek <= -0.2 * k) say(`Good pace. Losing more than ${lim} a week would cost muscle.`);
+        else if (w.perWeek <= -0.08 * k) say('Slow, but moving. Good sessions and enough protein matter more than speed.');
+        else if (w.perWeek < 0.15 * k) say('Flat right now. Give it 2 to 3 weeks before you change anything.');
         else say('Up a little. Salt, carbs and sore muscles hold water. Watch the average, not the day.');
       } else if (w.way === 'gain') {
         if (w.toGo >= 0) say('Goal reached. From here the job is to hold it.');
@@ -208,7 +209,7 @@ export const view = {
       } else say(Math.abs(w.perWeek) < 0.25 ? 'Steady. That is the goal.' : 'Moving a little. Watch the average over a few weeks.');
       const typ = w.way === 'lose' && w.first.kg - w.goal >= 3 ? G.typicalBody(s, today) : null;
       const typKg = (kg) => (weightLb() ? Math.round(kgShow(-kg)) : round(-kg, 1));
-      if (typ) say(`Good progress by week ${typ.week}: ${typKg(typ.kg[0])} to ${typKg(typ.kg[1])} ${kgUnit()} down.`, '', 'target');
+      if (typ) say(`Good progress by week ${typ.week}: ${typ.kg[0] === typ.kg[1] ? `about ${typKg(typ.kg[0])}` : `${typKg(typ.kg[0])} to ${typKg(typ.kg[1])}`} ${kgUnit()} down.`, '', 'target');
       return out;
     }
 
@@ -588,7 +589,7 @@ export const view = {
       const below = x.active && !s.live ? G.levelBelow(s, id) : null; // not in the middle of a session
       const need = x.active
         ? n.waits
-          ? html`<p class="sm muted">The next Engine level opens in the next phase. Until then, make the last interval look as clean as the first.</p>`
+          ? html`<p class="sm muted">${n.unit === 'intervals' ? 'The next Engine level opens in the next phase. Until then, make the last interval look as clean as the first.' : 'The next level opens in the next phase. Until then, make every rep look as clean as the first.'}</p>`
           : html`<div class="b">${n.top ? 'Top of this ladder' : 'To level up'}</div>
               <ol>${goal.map((g, i) => html`<li class="${last[i] >= g ? 'hit' : ''}"><b>${g}</b><span>${goal.length > 1 ? `set ${i + 1}, ${unit}` : unit}</span></li>`)}</ol>
               <p class="sm muted mt12">${n.top ? 'Hit these numbers and the range grows a little instead.' : n.streak ? 'You did it once. Do it again, rated solid or easy, and you move up.' : 'Rated easy: you move up at once. Rated solid: do it two sessions in a row.'}${goal.length > 2 ? ' On days with 2 sets, the first two count.' : ''}</p>
@@ -814,6 +815,7 @@ export const view = {
       weighins: weighIns,
       span: (t) => {
         ui.span = +t.dataset.n;
+        root.firstElementChild.classList.remove('pg-anim'); // the line draws itself only when the tab opens
         drawWeight();
       },
       area: (t) => {

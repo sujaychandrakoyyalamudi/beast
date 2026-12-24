@@ -7,7 +7,7 @@ import { dayKey, diffDays } from '../core/dates.js';
 import { openSheet, confirmSheet, toast } from './sheet.js';
 import { GUIDE } from '../data/program.js';
 import { trainingGate } from '../logic/health.js';
-import { buildSession, buildTest, buildQuick, buildRoutine, buildPrimer, readiness, weekStatus, codeName, nextQuick } from '../logic/program.js';
+import { buildSession, buildTest, buildQuick, buildRoutine, buildPrimer, readiness, codeName, nextQuick } from '../logic/program.js';
 import { setBreak, breakOn } from '../logic/nutrition.js';
 import { launch } from '../views/player.js';
 
@@ -27,7 +27,7 @@ export function gateSheet(ctx, gate, then = () => {}) {
     body: html`<p>${gate.text}</p>
       ${gate.level === 'todo'
         ? html`<button class="btn pri block mt16" data-act="answer">Answer the health questions</button>`
-        : html`<p class="sm muted mt12">Food logging, habits and the guide all work meanwhile.</p>
+        : html`${gate.level === 'stop' ? '' : html`<p class="sm muted mt12">Food logging, habits and the guide all work meanwhile.</p>`}
             <button class="btn pri block mt16" data-act="cleared">A doctor has cleared me to exercise</button>
             <button class="btn ghost block mt8" data-act="answer">Change my answers</button>`}`,
     onMount(body, close) {
@@ -73,7 +73,7 @@ export function startCode(ctx, code) {
   if (code === 'QUICK10') return startQuick(ctx);
   gated(ctx, () => {
     const s = store.state;
-    if (code === 'TEST') return launch(buildTest(s), ctx.go);
+    if (code === 'TEST') return readySheet(ctx, code); // a test to the last clean rep needs a normal day too
     if (code === 'PRIMER') return launch(buildPrimer(s), ctx.go);
     if (STRENGTH.has(code)) return readySheet(ctx, code);
     toast('That session is not available.');
@@ -89,6 +89,7 @@ const ROWS = [
 
 function readySheet(ctx, code) {
   const a = { sleep: 7.5, energy: 3, soreness: 0, pain: 0, sick: breakOn(store.state) === 'sick' };
+  const isTest = code === 'TEST';
   const comeback = comebackDue(store.state);
   const go = (session) => {
     store.update(
@@ -115,10 +116,15 @@ function readySheet(ctx, code) {
       const out = $('#rd-out', body);
       const paint = () => {
         const r = readiness(a);
-        const st = weekStatus(store.state);
         const btn = (act, label, cls = 'pri') => html`<button class="btn ${cls} block mt8" data-act="${act}">${label}</button>`;
         let view;
-        if (r === 'go' && comeback)
+        if (isTest && r !== 'ill' && r !== 'pain')
+          view =
+            r === 'go'
+              ? btn('test', store.state.tests.length ? 'Start the test' : 'Start day 1')
+              : html`<div class="note">${icon('moon')}<div>Test day needs a normal day. Slept badly, very sore or drained? Do Reset 10 today and test in the next two days.</div></div>
+                  ${btn('reset', 'Reset 10 (gentle)')}${r === 'easier' ? btn('test', 'I feel fine: do the test', 'ghost') : ''}${btn('close', 'Not today', 'ghost')}`;
+        else if (r === 'go' && comeback)
           view = html`<div class="note">${icon('heart')}<div>Welcome back. After being ill, the first two sessions are half the rounds with plenty in reserve.</div></div>
             ${btn('comeback', 'Start the comeback session')}${btn('full', 'Normal session', 'ghost')}`;
         else if (r === 'go') view = btn('full', `Start ${codeName(store.state, code)}`);
@@ -128,11 +134,10 @@ function readySheet(ctx, code) {
         else if (r === 'short')
           view = html`<div class="note">${icon('moon')}<div>Not a day for a full session. Ten minutes still counts, and so does an easy 20-minute walk.</div></div>
             ${btn('quick', 'Quick 10')}${btn('reset', 'Reset 10 (gentle)', '')}${btn('close', 'I will walk instead', 'ghost')}`;
-        else if (r === 'spare') {
-          const other = st.plan.filter((x) => !x.done && x.code !== code && (x.code === 'A' || x.code === 'B')).map((x) => x.code);
-          view = html`<div class="note">${icon('info')}<div>Very sore muscles need another day. Train something else, or move gently.</div></div>
-            ${other.map((c) => btn('other:' + c, `Do ${codeName(store.state, c)} instead`))}${btn('recover', 'Active recovery', other.length ? '' : 'pri')}${btn('close', 'Rest today', 'ghost')}`;
-        } else if (r === 'pain')
+        else if (r === 'spare')
+          view = html`<div class="note">${icon('info')}<div>Very sore muscles need another day. Every session here works the whole body, so move gently or rest today.</div></div>
+            ${btn('recover', 'Active recovery')}${btn('close', 'Rest today', 'ghost')}`;
+        else if (r === 'pain')
           view = html`<div class="card amber"><div class="h3">Joint pain comes first</div>
               <ul class="bul sm mt8">${GUIDE.soreness_or_pain.scale.map((x) => html`<li><b>Pain ${x.pain}:</b> ${x.then}</li>`)}</ul>
               <p class="xs dim mt8">${GUIDE.soreness_or_pain.warning_pain}</p></div>
@@ -155,6 +160,7 @@ function readySheet(ctx, code) {
           for (const b of t.parentElement.children) b.classList.toggle('on', b === t);
           paint();
         },
+        test: () => (close(), go(buildTest(store.state))),
         full: () => (close(), go(build(code, 'full'))),
         easier: () => (close(), go(build(code, 'easier'))),
         comeback: () => (close(), go(build(code, 'comeback'))),
@@ -169,13 +175,6 @@ function readySheet(ctx, code) {
           toast('Sick day marked. Rest is the plan.');
           ctx.refresh();
         },
-      });
-      // "other:B" buttons
-      body.addEventListener('click', (e) => {
-        const t = e.target.closest('[data-act^="other:"]');
-        if (!t) return;
-        close();
-        go(build(t.dataset.act.slice(6), 'full'));
       });
       paint();
     },

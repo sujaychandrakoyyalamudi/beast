@@ -214,7 +214,7 @@ export const ANIMS = {
     props: [MAT(-42, 24)],
     frames: [
       { p: PIKE_TOP, t: 1.0, hold: 0.3, label: 'Hips high, arms straight', cue: 'Press back up to the pike' },
-      { p: P(PIKE_TOP, { hip: [0.7, 41.7], lean: 150.4, neck: 0, armR: { to: [8, 2.4], hand: 0, bend: -0.85 }, armL: { to: [8, 2.4], hand: 0, bend: -0.85 } }), t: 1.7, hold: 0.2, label: 'Head toward the floor, ahead of your hands', cue: 'Elbows back, lower the crown of your head' },
+      { p: P(PIKE_TOP, { hip: [0.7, 43.9], lean: 150.4, neck: 0, armR: { to: [8, 2.4], hand: 0, bend: -0.85 }, armL: { to: [8, 2.4], hand: 0, bend: -0.85 } }), t: 1.7, hold: 0.2, label: 'Head toward the floor, ahead of your hands', cue: 'Elbows back, stop just above the floor' },
     ],
   },
 
@@ -534,7 +534,7 @@ export const ANIMS = {
     hl: ['hamstrings', 'glutes'],
     frames: [
       { p: stand({ legL: { to: [-3, 5.5], foot: -18 } }), t: 1.2, hold: 0.3, label: 'Stand on one leg', cue: 'Stand tall, squeeze the glute' },
-      { p: { hip: [-4, 47.4], lean: 76, neck: -14, armR: { a: -89, r: 0.99 }, armL: { a: -89, r: 0.99 }, legR: { to: [0, A] }, legL: { a: 170, r: 0.995, foot: 200 } }, t: 1.8, hold: 0.4, label: 'Hinge to a T', cue: 'Hips square, back leg long' },
+      { p: { hip: [-4, 47.4], lean: 76, neck: -14, armR: { a: -89, r: 0.99 }, armL: { a: -89, r: 0.99 }, legR: { to: [0, A] }, legL: { a: 170, r: 0.995, foot: 200 } }, t: 1.8, hold: 0.4, label: 'Hinge until your hamstring feels tight', cue: 'Hips square, back leg long' },
     ],
   },
 
@@ -892,7 +892,7 @@ export const ANIMS = {
       return [
         { p: stand(), t: 0.5, hold: 0.2, label: 'Stand tall', cue: 'Stand all the way up' },
         { p: crouch, t: 0.5, hold: 0.05, label: 'Squat, hands to the floor', cue: 'Hands down' },
-        { p: pl, t: 0.4, hold: 0.25, label: 'Step or hop back to a plank', cue: 'Strong plank, no sagging' },
+        { p: pl, t: 0.4, hold: 0.25, label: 'Step back to a plank', cue: 'Strong plank, no sagging' },
         { p: crouch, t: 0.4, hold: 0.05, label: 'Feet back in', cue: 'Feet to hands' },
       ];
     })(),
@@ -1111,7 +1111,7 @@ export const ANIMS = {
     view: 'side',
     hl: ['pelvicFloor'],
     props: [SEAT],
-    frames: [{ p: seated(), label: 'Sit tall and relaxed', cue: 'Lift and squeeze the pelvic floor, keep breathing' }],
+    frames: [{ p: seated(), label: 'Sit tall and relaxed', cue: 'Lift, then let go completely. Keep breathing.' }],
     breath: 0.6,
   },
 };
@@ -1146,7 +1146,7 @@ ANIMS['one-arm-backpack-curl'] = {
 ANIMS['towel-row'] = {
   view: 'side',
   hl: ['upperBack', 'biceps'],
-  props: [{ t: 'door', x: 35 }, { t: 'towel', x: 33.9, y: 70.4 }],
+  props: [{ t: 'post', x: 35.4, h: 98 }, { t: 'towel', x: 33.9, y: 70.4 }],
   frames: (() => {
     const mk = (phi, neck) => P(leanBody(phi, [22, A]), { neck, armR: { to: [20.5, 70.5], hand: 0 }, armL: { to: [20.5, 70.5], hand: 0 }, legR: { to: [22, A] }, legL: { to: [22, A] } });
     return [

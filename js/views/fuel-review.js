@@ -64,7 +64,7 @@ export function reviewPage(ctx) {
   drawPlan();
 
   return on(ctx.root, 'click', {
-    measure: () => ctx.go('progress'),
+    measure: () => ctx.go('progress?measure=1'),
     accept: (n) => ((a.accept = !!n.dataset.v), pick(n)),
     choice: (n) => ((a.choice = n.dataset.id), pick(n)),
     rate: (n) => ((a.rate = Number(n.dataset.n)), pick(n)),

@@ -376,7 +376,7 @@ export const EXERCISES = {
     steps: [
       'Bend your elbows and lower the top of your head for 2 seconds.',
       'Aim ahead of your hands, so head and hands make a triangle.',
-      'Touch lightly, then press back until your arms are straight.',
+      'Stop just above the floor, then press back until your arms are straight.',
     ],
     cues: ['Hips stay high', 'Head ahead of your hands', 'Elbows back, not out'],
     mistakes: [
@@ -388,7 +388,7 @@ export const EXERCISES = {
     feel: 'Front and side of the shoulders, then the triceps.',
     easier: 'pike-hold',
     harder: null,
-    safety: 'Lower slowly and never drop onto your head; if you cannot control it, do pike holds.',
+    safety: 'Lower slowly and never drop onto your head; if you cannot control it, do pike holds. High blood pressure, glaucoma, or dizzy with your head down? Do incline push-ups instead.',
   },
 
   'chair-dip': {
@@ -688,16 +688,16 @@ export const EXERCISES = {
     name: 'Towel row',
     cat: 'pull',
     muscles: { primary: ['upperBack', 'lats'], secondary: ['biceps', 'forearms'] },
-    equip: ['towel', 'doorframe'],
+    equip: ['towel'],
     level: 2,
     unit: 'reps',
     perSide: false,
     tempo: '2-1-1',
-    summary: 'Lean back and row on a towel looped around a post. Builds your back and your grip.',
+    summary: 'Lean back and row on a towel looped around a fixed post. Builds your back and your grip.',
     setup: [
       'Loop a strong towel around a fixed post at chest height. Hold both ends.',
-      'No post: shut a big knot behind the top of a locked door, near the hinges.',
-      'Feet close to the anchor. Lean back until your arms are straight.',
+      'No fixed post? Skip this move and do backpack rows.',
+      'Feet close to the post. Lean back until your arms are straight.',
     ],
     steps: [
       'Pull your elbows back until your hands reach your ribs.',
@@ -713,7 +713,7 @@ export const EXERCISES = {
     feel: 'Mid-back, biceps and a hard-working grip.',
     easier: 'doorframe-row',
     harder: 'table-row',
-    safety: 'Use a solid door that opens away from you, never the knob, and tug hard before you lean back.',
+    safety: 'Use only a fixed post that cannot move, never a door or a doorknob. Tug hard, then lean back slowly before the first rep.',
   },
 
   'table-row': {
@@ -760,7 +760,7 @@ export const EXERCISES = {
     tempo: '2-1-1',
     summary: 'A one-arm bent-over row with a loaded backpack. Builds your back, and you can add weight over time.',
     setup: [
-      'Load the pack and zip it shut. Hold the top handle in one hand.',
+      'Load the pack and zip it shut. Hold the top handle and both straps together in one hand.',
       'Put your other hand on a chair seat. Push your hips back, knees soft, back flat.',
     ],
     steps: [
@@ -824,7 +824,7 @@ export const EXERCISES = {
     tempo: '2-0-1',
     summary: 'Curl the backpack with one arm. The same pack suddenly feels twice as heavy, so each arm does honest work.',
     setup: [
-      'Load the pack and zip it shut. Hold the top handle in one hand.',
+      'Load the pack and zip it shut. Hold the top handle and both straps together in one hand.',
       'Stand tall with your free hand on your hip, or on a wall for balance.',
       'Arm long, elbow by your ribs, palm facing forward.',
     ],
@@ -1159,7 +1159,7 @@ export const EXERCISES = {
     ],
     cues: ['Front leg does the work', 'Straight down, heel heavy', 'Drive through the front foot'],
     mistakes: [
-      { bad: 'Front foot too close', fix: 'Hop it forward until your front heel stays down.' },
+      { bad: 'Front foot too close', fix: 'Take your back foot down, step the front foot forward, then set up again.' },
       { bad: 'Pushing off the back foot', fix: 'Let it rest on the seat like a kickstand.' },
       { bad: 'Front knee caving in', fix: 'Keep it in line with your toes.' },
     ],
@@ -1200,7 +1200,7 @@ export const EXERCISES = {
     feel: 'Thighs, glutes and calves, with no pain in the knees.',
     easier: 'squat',
     harder: null,
-    safety: 'Skip the jump if your knees or ankles hurt, and do normal squats.',
+    safety: 'Not in your first 8 weeks, and not while you carry a lot of extra weight: do step jacks or slow squats. Stop if a knee or ankle hurts or you leak urine.',
   },
 
   'step-up': {
@@ -1425,7 +1425,7 @@ export const EXERCISES = {
     feel: 'A stretch in the back of the thighs, then your glutes.',
     easier: 'glute-bridge',
     harder: 'single-leg-rdl',
-    safety: null,
+    safety: 'Stop the set if you feel it in your low back instead of the back of your thighs. Go less deep or take weight out.',
   },
 
   'single-leg-rdl': {
@@ -1457,7 +1457,7 @@ export const EXERCISES = {
     feel: 'Back of the standing thigh and its glute, foot working to balance.',
     easier: 'good-morning',
     harder: null,
-    safety: null,
+    safety: 'Stop the set if you feel it in your low back instead of the back of your thighs. Go less deep or take weight out.',
   },
 
   'calf-raise': {
@@ -2035,7 +2035,7 @@ export const EXERCISES = {
     feel: 'A gentle lift deep inside. Nothing shows on the outside.',
     easier: null,
     harder: null,
-    safety: 'Never practice while urinating, and stop if it hurts or gets hard to relax.',
+    safety: 'Never practice while urinating, and stop if it hurts or gets hard to relax. Pelvic pain, pain with sex, or trouble starting to pee? Do not start these; they can make a tight pelvic floor worse. See a pelvic-floor physical therapist.',
   },
 
   /* ============================================================== CARDIO */
@@ -2098,7 +2098,7 @@ export const EXERCISES = {
     feel: 'Outer hips, thighs and calves, heart working.',
     easier: 'side-lunge',
     harder: null,
-    safety: 'Step side to side instead of hopping if a knee or ankle hurts.',
+    safety: 'Not in your first 8 weeks, and not while you carry a lot of extra weight: do step jacks or slow squats. Stop if a knee or ankle hurts or you leak urine.',
   },
 
   'high-knees': {
@@ -2191,7 +2191,7 @@ export const EXERCISES = {
     feel: 'Calves, shoulders and a rising heart rate.',
     easier: 'step-jack',
     harder: 'high-knees',
-    safety: null,
+    safety: 'Not in your first 8 weeks, and not while you carry a lot of extra weight: do step jacks or slow squats. Stop if a knee or ankle hurts or you leak urine.',
   },
 
   'step-jack': {
@@ -2285,7 +2285,7 @@ export const EXERCISES = {
     feel: 'Calves and feet, with your heart working.',
     easier: 'step-jack',
     harder: 'high-knees',
-    safety: 'Start with 20-second rounds; calves and shins need a few weeks to get used to hopping.',
+    safety: 'Not in your first 8 weeks, and not while you carry a lot of extra weight: do step jacks or slow squats. Stop if a knee or ankle hurts or you leak urine. Start with 20-second rounds; calves and shins need a few weeks to get used to hopping.',
   },
 
   'squat-thrust': {
@@ -2304,19 +2304,19 @@ export const EXERCISES = {
     ],
     steps: [
       'Squat and put your hands on the floor.',
-      'Step or hop your feet back to a high plank.',
-      'Step or hop your feet back in, then stand tall.',
+      'Step your feet back to a high plank, one at a time.',
+      'Step your feet back in, one at a time, then stand tall.',
     ],
     cues: ['Strong plank, no sagging', 'Feet to your hands', 'Stand all the way up'],
     mistakes: [
-      { bad: 'Hips sagging in plank', fix: 'Squeeze your glutes, and step instead of hopping.' },
+      { bad: 'Hips sagging in plank', fix: 'Squeeze your glutes, and step back more slowly.' },
       { bad: 'Rounding down to the floor', fix: 'Bend your knees and sit down to reach it.' },
     ],
     breathing: 'Out as your feet go back, in as you stand.',
     feel: 'Thighs, shoulders and abs, breathing hard.',
     easier: 'step-jack',
     harder: 'burpee',
-    safety: null,
+    safety: 'Light-headed when you stand up? Slow down or do step jacks.',
   },
 
   burpee: {
@@ -2349,7 +2349,7 @@ export const EXERCISES = {
     feel: 'Your whole body, heart and lungs most of all.',
     easier: 'squat-thrust',
     harder: null,
-    safety: 'If your knees or ankles hurt, leave out the jump and do squat thrusts.',
+    safety: 'Not in your first 8 weeks, and not while you carry a lot of extra weight: do squat thrusts instead. Stop if a knee or ankle hurts or you leak urine.',
   },
 
   'brisk-walk': {

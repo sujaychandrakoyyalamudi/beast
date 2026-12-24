@@ -5,23 +5,23 @@ import { html, raw, mount, on, $, clamp, round } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { dayKey, addDays, diffDays, fmtDay, DOW_LONG, fmtTime, hmToMin, minToHm } from '../core/dates.js';
 import { readPickedFile } from '../core/device.js';
-import { LB, IN, weightLb } from '../core/units.js';
+import { LB, IN, weightLb, oneUnit } from '../core/units.js';
 import { haptics } from '../core/audio.js';
 import { openSheet, toast } from '../ui/sheet.js';
 import { mark } from '../ui/mark.js';
 import { PROGRAM } from '../data/program.js';
-import { QUESTIONS, allAnswered, judge, healthNotes } from '../logic/health.js';
-import { ensureFuel, tdee, deficitKcal, isMaintenance, proteinGrams, kcalFloor } from '../logic/nutrition.js';
+import { questionsFor, allAnswered, judge, healthNotes } from '../logic/health.js';
+import { ensureFuel, tdee, deficitKcal, isMaintenance, proteinGrams, kcalFloor, isCalm } from '../logic/nutrition.js';
 
 const FLOWS = {
-  '': ['hello', 'you', 'goal', 'day', 'train', 'gear', 'health', 'result', 'plan'],
+  '': ['hello', 'you', 'health', 'result', 'goal', 'day', 'train', 'gear', 'plan'], // health first: its answers decide what is asked next
   1: ['you', 'goal', 'day', 'train'],
   health: ['health', 'result'],
   gear: ['gear'],
 };
 const TITLES = { hello: 'Welcome', you: 'About you', goal: 'Your goal', day: 'Your day', train: 'Training days', gear: 'Your equipment', health: 'Health check', result: 'Health check', plan: 'Your plan' };
 const DAY_LETTER = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-const DEFAULT_DAYS = { 3: [1, 3, 5], 4: [1, 2, 4, 6] };
+const DEFAULT_DAYS = { 3: [1, 3, 5], 4: [1, 3, 4, 6] }; // the shorter 4th session lands on the day that follows another one
 const num = (v) => {
   const n = parseFloat(String(v ?? '').replace(',', '.'));
   return Number.isFinite(n) ? n : null;
@@ -31,7 +31,7 @@ export const view = {
   tab: null,
   render(ctx) {
     const mode = ctx.query.edit || '';
-    const flow = FLOWS[mode] || FLOWS[''];
+    const base = FLOWS[mode] || FLOWS[''];
     const s0 = store.state;
     const d = {
       profile: { ...s0.profile, equipment: { ...s0.profile.equipment }, trainDays: [...s0.profile.trainDays], focus: [...(s0.profile.focus || [])] },
@@ -42,8 +42,12 @@ export const view = {
       door: s0.program.flags.doorframe_ok ? 'ok' : s0.health.done || s0.onboarded ? 'no' : '', // '' = not decided yet
     };
     const fresh = !mode && !s0.onboarded;
+    const calm = !fresh && isCalm(s0); // calm mode: the editors keep weight numbers off the screen
     if (fresh && !s0.meta.step && /-(US|LR|MM)$/.test(navigator.language || '')) d.profile.units = 'imperial';
-    let at = fresh ? clamp(s0.meta.step || 0, 0, flow.length - 2) : 0;
+    // a yes to the eating question: no weight goal and no pace are asked for
+    const skipGoal = () => fresh && !!judge(d.answers, d.profile).ed;
+    const flowNow = () => (skipGoal() ? base.filter((id) => id !== 'goal') : base);
+    let at = fresh ? clamp(s0.meta.step || 0, 0, flowNow().length - 2) : 0;
     const imp = () => d.profile.units === 'imperial';
     const wLb = () => weightLb(d.profile);
     // what the user typed, in their unit (so numbers do not jitter through conversions)
@@ -61,6 +65,8 @@ export const view = {
     const wUnit = () => (wLb() ? 'lb' : 'kg');
     const wText = (kg, dp = 0) => `${round(wLb() ? kg * LB : kg, dp)} ${wUnit()}`;
     const lowestGoal = () => 20 * (d.profile.heightCm / 100) ** 2;
+    /** Already at or below the lowest weight the app plans for: no weight loss is planned, the goal is today's weight. */
+    const under = () => d.profile.weightKg < lowestGoal() + 0.5;
 
     /* ---------------------------------------------------------- steps */
 
@@ -85,7 +91,7 @@ export const view = {
         return html`<p class="muted">Used to set your targets. You can change all of it later.</p>
           ${field('First name (optional)', html`<input class="input" data-f="name" value="${p.name}" autocomplete="given-name" autocapitalize="words" maxlength="24" placeholder="What should the app call you?" />`)}
           ${field('Units', seg('units', [['imperial', 'ft, oz, °F'], ['metric', 'cm, ml, °C']], p.units))}
-          ${field('Weight in', seg('weightUnit', [['lb', 'lb'], ['kg', 'kg']], wLb() ? 'lb' : 'kg'))}
+          ${calm ? '' : field('Weight in', seg('weightUnit', [['lb', 'lb'], ['kg', 'kg']], wLb() ? 'lb' : 'kg'))}
           ${field('Sex', seg('sex', [['male', 'Male'], ['female', 'Female']], p.sex), 'Only used for the calorie maths.')}
           <div class="grid2">
             ${field('Age', input('age', p.age, 'inputmode="numeric" maxlength="2"'))}
@@ -93,17 +99,17 @@ export const view = {
               ? field('Height', html`<div class="row g8"><input class="input" data-f="ft" value="${typed.ft}" inputmode="numeric" maxlength="1" aria-label="Feet" /><span class="muted">ft</span><input class="input" data-f="inch" value="${typed.inch}" inputmode="numeric" maxlength="2" aria-label="Inches" /><span class="muted">in</span></div>`)
               : field('Height (cm)', input('cm', typed.cm, 'inputmode="numeric" maxlength="3"'))}
           </div>
-          ${field(`Weight today (${wUnit()})`, input('w', typed.w, 'inputmode="decimal" maxlength="6"'), 'A rough number is fine. You can weigh in properly tomorrow morning.')}`;
+          ${calm ? '' : field(`Weight today (${wUnit()})`, input('w', typed.w, 'inputmode="decimal" maxlength="6"'), 'A rough number is fine. You can weigh in properly tomorrow morning.')}`;
       },
 
       goal: () => {
         const p = d.profile;
-        return html`<p class="muted">Pick a weight to aim for. The app also follows your strength, waist and habits, which often tell the truer story.</p>
-          ${field(`Goal weight (${wUnit()})`, input('goal', typed.goal, 'inputmode="decimal" maxlength="6"'), `The lowest goal the app plans for at your height is ${wText(lowestGoal())}.`)}
+        return html`<p class="muted">${calm ? 'Calm mode keeps weight numbers off the screen. A date to work toward is optional.' : under() ? 'No weight goal is needed. A date to work toward is optional.' : 'Pick a weight to aim for. The app also follows your strength, waist and habits, which often tell the truer story.'}</p>
+          ${calm ? '' : under() ? html`<div class="note">${icon('info')}<div>Your weight is already below the range this plan is made for, so it will not plan weight loss. Strength, stamina and habits are the goal. If you lost weight without trying, talk to a doctor first.</div></div>` : field(`Goal weight (${wUnit()})`, input('goal', typed.goal, 'inputmode="decimal" maxlength="6"'), `The lowest goal the app plans for at your height is ${wText(lowestGoal())}.`)}
           ${field('Is there a date you are working toward? (optional)', html`<input class="input" type="date" data-f="goalDate" value="${p.goalDate}" min="${addDays(dayKey(), 14)}" />`, 'A wedding, a trip, a birthday. The program eases off before it so you feel fresh on the day.')}
           ${p.goalDate ? html`<button class="linkbtn" data-act="nodate">Clear the date</button>` : ''}
           ${p.goalDate ? field('What is it? (optional)', html`<input class="input" data-f="goalLabel" value="${p.goalLabel}" maxlength="24" autocapitalize="sentences" placeholder="For the countdown on your Today screen" />`) : ''}
-          ${field('Pace', seg('pace', [['gentle', 'Gentle'], ['steady', 'Steady'], ['push', 'Faster']], d.settings.pace), { gentle: 'Smallest calorie gap. Easiest to live with.', steady: 'The recommended middle. About half a percent of your weight a week.', push: 'The largest gap the app allows. Harder to keep up; hunger is real.' }[d.settings.pace])}`;
+          ${calm || under() ? '' : field('Pace', seg('pace', [['gentle', 'Gentle'], ['steady', 'Steady'], ['push', 'Faster']], d.settings.pace), { gentle: 'Smallest calorie gap. Easiest to live with.', steady: 'The recommended middle. About half a percent of your weight a week.', push: 'The largest gap the app allows. Harder to keep up; hunger is real.' }[d.settings.pace])}`;
       },
 
       day: () => {
@@ -132,8 +138,8 @@ export const view = {
           ${field('Sessions a week', seg('daysPerWeek', [[3, '3 days'], [4, '4 days']], n))}
           <div class="mt16"><div class="label">Which days?</div></div>
           <div class="ob-days">${DAY_LETTER.map((t, i) => html`<button type="button" class="${picked.includes(i) ? 'on' : ''}" data-act="dow" data-v="${i}" aria-label="${DOW_LONG[i]}" aria-pressed="${picked.includes(i)}">${t}</button>`)}</div>
-          <p class="xs dim mt8 ob-hint">${picked.length !== n ? `Pick ${n} days. You have ${picked.length}.` : close && n === 3 ? 'Works, but a rest day between sessions is better when you can.' : picked.map((x) => DOW_LONG[x]).join(', ') + '. You can move a session any time.'}</p>
-          ${field('Usual time', html`<input class="input" type="time" data-f="trainTime" value="${p.trainTime}" />`, 'For the optional calendar reminders. Each session takes 25 to 35 minutes.')}`;
+          <p class="xs dim mt8 ob-hint">${picked.length !== n ? `Pick ${n} days. You have ${picked.length}.` : close && n === 3 ? 'Works, but a rest day between sessions is better when you can.' : close && n === 4 ? 'One back-to-back pair is fine. From week 5 the shorter 4th session takes the second of those days.' : picked.map((x) => DOW_LONG[x]).join(', ') + '. You can move a session any time.'}</p>
+          ${field('Usual time', html`<input class="input" type="time" data-f="trainTime" value="${p.trainTime}" />`, 'For the optional calendar reminders. Each session takes 25 to 40 minutes.')}`;
       },
 
       gear: () => {
@@ -144,7 +150,7 @@ export const view = {
             ${row('chair', 'Sturdy chair', '4 legs, no wheels, not folding. A sofa edge also works.', 'desk')}
             ${row('backpack', 'Backpack or strong bag', 'Your weights from week 1: load it with books or water bottles.', 'lock')}
             ${row('towel', 'Towel', 'For a few pulls and stretches.', 'leaf')}
-            ${row('step', 'Step or bottom stair', '20 to 30 cm (8 to 12 in) high and it cannot slide.', 'up')}
+            ${row('step', 'Step or bottom stair', `${imp() ? '8 to 12 in' : '20 to 30 cm'} high and it cannot slide.`, 'up')}
             <label class="item"><span class="ico gray">${icon('plus')}</span><div class="grow"><div class="t">A second strong bag</div><div class="s">Tote or gym bag with sewn handles. Useful from week 17, not required.</div></div><span class="switch"><input type="checkbox" data-flag="second_bag" ${d.flags.second_bag ? html`checked` : ''} /><i></i></span></label>
           </div>
           <div class="card mt16 ${d.door === 'ok' ? 'hero' : ''}">
@@ -163,9 +169,9 @@ export const view = {
       },
 
       health: () => html`<p class="muted">A few quick questions so the plan is safe for you. Your answers stay on this phone.</p>
-        ${QUESTIONS.map(
-          (q, i) => html`<div class="card mt12 ob-q">
-            <div class="ob-qn">${i + 1} of ${QUESTIONS.length}</div>
+        ${questionsFor(d.profile).map(
+          (q, i, all) => html`<div class="card mt12 ob-q">
+            <div class="ob-qn">${i + 1} of ${all.length}</div>
             <p>${q.ask}</p>
             <div class="seg mt12">
               <button type="button" class="${d.answers[q.id] === true ? 'on' : ''}" data-act="ans" data-id="${q.id}" data-v="1">Yes</button>
@@ -175,7 +181,7 @@ export const view = {
         )}`,
 
       result: () => {
-        const flags = judge(d.answers);
+        const flags = judge(d.answers, d.profile);
         return html`${healthNotes(flags).map(
             (n) => html`<div class="card ${n.tone === 'lime' ? 'hero' : n.tone} mt12">
               <div class="row g12"><span class="ico ${n.tone === 'lime' ? '' : n.tone}">${icon(n.icon)}</span><div class="h3">${n.title}</div></div>
@@ -188,7 +194,7 @@ export const view = {
 
       plan: () => {
         const p = d.profile;
-        const flags = judge(d.answers);
+        const flags = judge(d.answers, d.profile);
         const today = dayKey();
         const calm = flags.ed;
         const locked = flags.medical;
@@ -199,7 +205,7 @@ export const view = {
           <p class="muted mt8">Here is what happens next.</p>
           <div class="list mt16">
             <div class="item"><span class="ico">${icon('target')}</span><div class="grow"><div class="t">Day 1: a short fitness check</div><div class="s">About 20 to 25 minutes. A few simple tests set your starting level for every exercise. Nothing is to failure.</div></div></div>
-            <div class="item"><span class="ico">${icon('train')}</span><div class="grow"><div class="t">26 weeks, 6 phases</div><div class="s">${p.daysPerWeek} sessions a week, 25 to 35 minutes. Every 4th week is lighter, with a re-test.</div></div></div>
+            <div class="item"><span class="ico">${icon('train')}</span><div class="grow"><div class="t">26 weeks, 6 phases</div><div class="s">${p.daysPerWeek} sessions a week, 25 to 40 minutes. Every 4th week is lighter, with a re-test.</div></div></div>
             <div class="item"><span class="ico amber">${icon('fuel')}</span><div class="grow"><div class="t">${calm ? 'Food by the plate method' : locked ? 'Food targets after a quick check' : `About ${pr.kcal.toLocaleString('en-US')} calories, ${pr.protein} g protein`}</div><div class="s">${calm ? 'No calorie or weight numbers. Balanced plates and steady habits.' : locked ? 'Ask a clinician first. Habits and meal ideas work from day one.' : `Never under ${pr.floor.toLocaleString('en-US')} calories. No forbidden foods. One new habit at a time.`}</div></div></div>
             <div class="item"><span class="ico sky">${icon('walk')}</span><div class="grow"><div class="t">Daily movement</div><div class="s">A walking target that grows slowly, plus 2-minute desk resets for posture.</div></div></div>
           </div>
@@ -257,12 +263,17 @@ export const view = {
       if (id === 'you') {
         if (!(p.age >= 18 && p.age <= 90)) return 'This plan is written for adults. Enter an age from 18 to 90.';
         if (!(p.heightCm >= 130 && p.heightCm <= 230)) return 'Check your height.';
-        if (!(p.weightKg >= 35 && p.weightKg <= 250)) return 'Check your weight.';
+        if (!calm && !(p.weightKg >= 35 && p.weightKg <= 250)) return 'Check your weight.';
       }
       if (id === 'goal') {
-        if (!(p.goalKg >= 35 && p.goalKg <= 250)) return 'Enter a goal weight.';
-        if (p.goalKg > p.weightKg + 0.5) return 'This plan is built for losing fat while building muscle. Set a goal at or below your weight today.';
-        if (p.goalKg < lowestGoal() - 0.5) return `The lowest goal the app plans for at your height is ${wText(lowestGoal())}.`;
+        if (!calm && under()) {
+          p.goalKg = p.weightKg;
+          fill();
+        } else if (!calm) {
+          if (!(p.goalKg >= 35 && p.goalKg <= 250)) return 'Enter a goal weight.';
+          if (p.goalKg > p.weightKg + 0.5) return 'This plan is built for losing fat while building muscle. Set a goal at or below your weight today.';
+          if (p.goalKg < lowestGoal() - 0.5) return `The lowest goal the app plans for at your height is ${wText(lowestGoal())}.`;
+        }
         if (p.goalDate && diffDays(dayKey(), p.goalDate) < 14) return 'Pick a date at least two weeks away, or clear it.';
       }
       if (id === 'day') {
@@ -275,7 +286,7 @@ export const view = {
         if (!d.door) return 'Decide about the door frame first: do the check, or use the backpack.';
       }
       if (id === 'health') {
-        if (!allAnswered(d.answers)) return 'Please answer every question.';
+        if (!allAnswered(d.answers, d.profile)) return 'Please answer every question.';
       }
       return '';
     }
@@ -290,8 +301,8 @@ export const view = {
         s.program.flags.doorframe_ok = d.door === 'ok';
         if (!d.profile.equipment.table) s.program.flags.table_ok = false;
         if (d.local) s.local = d.local;
-        if (allAnswered(d.answers)) {
-          const flags = judge(d.answers);
+        if (allAnswered(d.answers, d.profile)) {
+          const flags = judge(d.answers, d.profile);
           const before = JSON.stringify(s.health.answers || {});
           const changed = before !== JSON.stringify(d.answers);
           s.health = { done: true, at: s.health.at && !changed ? s.health.at : dayKey(), answers: { ...d.answers }, flags, cleared: changed ? null : s.health.cleared || null };
@@ -302,6 +313,7 @@ export const view = {
           if (final) {
             s.onboarded = true;
             s.meta.step = 0;
+            if (skipGoal()) s.profile.goalKg = s.profile.weightKg; // no weight goal was asked for
           }
         }
       }, { silent: true });
@@ -310,6 +322,7 @@ export const view = {
     /* ---------------------------------------------------------- render */
 
     function paint(scrollTop = true) {
+      const flow = flowNow();
       const id = flow[at];
       const last = at === flow.length - 1;
       const canBack = at > 0;
@@ -342,6 +355,7 @@ export const view = {
     }
 
     function next() {
+      const flow = flowNow();
       const id = flow[at];
       const msg = check(id);
       if (msg) return fail(msg);
@@ -361,7 +375,7 @@ export const view = {
     function prev() {
       if (at === 0) return;
       at--;
-      if (flow[at] === 'result') at--; // answers are edited on the question step
+      if (flowNow()[at] === 'result') at--; // answers are edited on the question step
       paint();
     }
 
@@ -370,7 +384,7 @@ export const view = {
       const sheet = openSheet({
         title: 'Door frame check',
         body: html`<p class="muted sm">Every line must be true. If one is not, do not use the frame.</p>
-          <div class="list mt12">${list.map((t, i) => html`<label class="item ob-check"><input type="checkbox" data-i="${i}" /><span class="ob-box">${icon('check')}</span><div class="grow sm">${t}</div></label>`)}</div>
+          <div class="list mt12">${list.map((t, i) => html`<label class="item ob-check"><input type="checkbox" data-i="${i}" /><span class="ob-box">${icon('check')}</span><div class="grow sm">${oneUnit(t, d.profile)}</div></label>`)}</div>
           <button class="btn pri block mt16" data-act="pass" disabled>All six are true</button>
           <button class="btn ghost block mt8" data-act="fail">Something failed: use the backpack</button>`,
         onMount(body, close) {
@@ -399,7 +413,7 @@ export const view = {
 
     function allChecks() {
       const c = PROGRAM.checks;
-      const sec = (title, lines) => html`<div class="pl-sec">${title}</div><ul class="bul sm">${[].concat(lines).map((x) => html`<li>${x}</li>`)}</ul>`;
+      const sec = (title, lines) => html`<div class="pl-sec">${title}</div><ul class="bul sm">${[].concat(lines).map((x) => html`<li>${oneUnit(x, d.profile)}</li>`)}</ul>`;
       openSheet({
         title: 'Safety checks',
         body: html`${sec('Chair or sofa', c.chair)}${sec('Backpack', c.backpack)}${sec('Step', c.step)}${sec('Counter or desk', c.counter_or_desk)}${sec('Floor', c.floor)}${sec('Door frame', c.door_frame)}

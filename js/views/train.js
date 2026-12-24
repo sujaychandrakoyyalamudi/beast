@@ -3,16 +3,17 @@ import { store, dayView } from '../core/store.js';
 import { html, raw, mount, on, $, clamp, plural } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { dayKey, addDays, fmtDay, range, DOW, weekday } from '../core/dates.js';
-import { loadText } from '../core/units.js';
+import { loadText, oneUnit } from '../core/units.js';
 import { haptics } from '../core/audio.js';
 import { openSheet, toast } from '../ui/sheet.js';
-import { startCode, startRoutine, startQuick, gated } from '../ui/startflow.js';
+import { startCode, startRoutine, startQuick, gated, gateSheet } from '../ui/startflow.js';
 import { launch } from './player.js';
 import { figureSVG } from '../rig/rig.js';
 import { exAnim } from '../logic/exinfo.js';
 import { PROGRAM } from '../data/program.js';
 import { todayPlan, buildSession, buildTest, buildRoutine, buildIndoorWalk, codeName, ladderList, nextQuick, ROUTINES, Q10_IDS } from '../logic/program.js';
 import * as N from '../logic/nutrition.js';
+import { walkingOnHold, trainingGate } from '../logic/health.js';
 
 const ROUTINE_META = {
   morning_flow: { ic: 'sun', color: 'amber', sub: 'Loosen up after waking' },
@@ -34,6 +35,10 @@ export const view = {
     const st = plan.status;
     const def = st.def;
     const flags = s.program.flags;
+    // training on hold after the health questions: say so before anything can be started
+    const gate = trainingGate(s);
+    const onHold = !!gate && gate.level !== 'todo';
+    const hold = onHold ? html`<div class="card ${gate.level === 'stop' ? 'rose' : 'amber'} tr-hold"><div class="h3">${gate.title}</div><p class="muted sm mt4">${gate.text}</p><button class="btn block mt12" data-act="gate">What now?</button></div>` : '';
 
     ctx.setTop({
       title: 'Train',
@@ -57,6 +62,7 @@ export const view = {
     /* ------------------------------------------------------ this week */
 
     function weekCard() {
+      if (!st.started && onHold) return '';
       if (!st.started)
         return html`<div class="card hero">
           <div class="eyebrow">26 weeks · 6 phases</div>
@@ -92,6 +98,7 @@ export const view = {
 
     /** Walking and stretching for the week, next to the training sessions. */
     function movement() {
+      if (walkingOnHold(s)) return html`<div class="note mt12">${icon('info')}<div>Walking and stretching goals wait until a doctor has cleared you. Water, sleep and food logging still work.</div></div>`;
       const days = range(st.start, addDays(st.start, 6)).filter((d) => d <= k);
       const walkMin = days.reduce((n, d) => n + (dayView(s, d).walkMin || 0), 0) + s.sessions.filter((x) => x.code === 'INDOOR_WALK' && x.d >= st.start).length * 15;
       const stretches = s.sessions.filter((x) => x.d >= st.start && (x.code === 'EVENING_WINDDOWN' || x.code === 'FLEX')).length;
@@ -174,7 +181,7 @@ export const view = {
         <div class="row g8 mt12"><button class="btn sm grow" data-act="nav" data-to="guide/pain">${icon('info')} Pain rules</button><button class="btn sm grow danger" data-act="nav" data-to="guide/help">${icon('sos')} Stop and get help</button></div>`;
     }
 
-    mount(ctx.root, html`${weekCard()}${extras()}${routines()}${levels()}${setup()}${map()}`);
+    mount(ctx.root, html`${hold}${weekCard()}${extras()}${routines()}${levels()}${setup()}${map()}`);
     haptics(ctx.root);
 
     /* ----------------------------------------------------- sheets */
@@ -215,7 +222,7 @@ export const view = {
       openSheet({
         title: 'Table check',
         body: html`<p class="muted sm">Table rows are the next step for your back. Every line must be true, every time.</p>
-          <div class="list mt12">${list.slice(0, 4).map((t, i) => html`<label class="item ob-check"><input type="checkbox" data-i="${i}" /><span class="ob-box">${icon('check')}</span><div class="grow sm">${t}</div></label>`)}</div>
+          <div class="list mt12">${list.slice(0, 4).map((t, i) => html`<label class="item ob-check"><input type="checkbox" data-i="${i}" /><span class="ob-box">${icon('check')}</span><div class="grow sm">${oneUnit(t)}</div></label>`)}</div>
           <p class="xs dim mt12">Repeat the press test at the start of every table-row session.</p>
           <button class="btn pri block mt16" data-act="pass" disabled>All four are true</button>
           <button class="btn ghost block mt8" data-act="fail">Not safe: keep my current rows</button>`,
@@ -248,6 +255,7 @@ export const view = {
 
     return on(ctx.root, 'click', {
       go: (t) => startCode(ctx, t.dataset.code),
+      gate: () => gateSheet(ctx, gate, () => ctx.refresh()),
       quick: () => startQuick(ctx),
       quicklist: quickList,
       routine: (t) => startRoutine(ctx, t.dataset.id),

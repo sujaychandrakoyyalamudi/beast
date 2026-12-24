@@ -4,7 +4,7 @@ A personal calisthenics and daily-habits coach that runs as a web app on an iPho
 
 ## What it does
 
-- **26-week bodyweight program.** Six phases, three sessions a week of about 25 to 35 minutes, an optional fourth, and a light week with a re-test every fourth week. Needs a floor, a chair, a wall and a backpack.
+- **26-week bodyweight program.** Six phases, three sessions a week of about 25 to 40 minutes, an optional fourth, and a light week with a re-test every fourth week. Needs a floor, a chair, a wall and a backpack.
 - **Animated exercise demos.** Every exercise has a looping figure animation with the working muscles lit up, step-by-step instructions, form cues, common mistakes, breathing, and an easier and a harder version.
 - **Guided sessions.** A hands-free player counts sets, reps, holds and rests with beeps and voice, keeps the screen awake, and asks one question per exercise: easy, solid or hard. That answer moves you up or down each exercise ladder.
 - **Daily plan.** The Today screen shows what to do today: train, walk, stretch, drink, wind down. Ten-minute and two-minute options exist for days with no time.

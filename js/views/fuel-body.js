@@ -146,7 +146,7 @@ export function numbersPage(ctx) {
         ${row('Resting energy', fmt(b.rest), 'What your body burns lying still')}
         ${row('You burn about', fmt(b.maintenance), b.learned ? `A full day, adjusted ${b.learned > 0 ? 'up' : 'down'} by ${Math.abs(b.learned)} from your scale` : 'A full normal day, workouts and walks included')}
         ${cut ? row('Daily gap', `${fmt(b.maintenance - t.kcal)}`, `Aims at about ${kgText(b.rate, 1)} a week (${pace.toFixed(1)}% of your weight)`) : ''}
-        ${row('Lowest the app will go', fmt(b.floor))}
+        ${b.maintenance <= b.floor ? row('Lowest the app will go', fmt(b.maintenance), 'Your body uses no more than this, so the app holds you here and plans no weight loss') : row('Lowest the app will go', fmt(b.floor))}
         ${row('Carbs, fat, fiber', `${t.carbs} · ${t.fat} · ${t.fiber} g`, 'Guides, not rules. Protein and calories matter most')}
         ${row('In your hands', `${h.palm} · ${h.fist} · ${h.cupped} · ${h.thumb}`, 'Palms, fists, cupped hands, thumbs a day')}
       </div>

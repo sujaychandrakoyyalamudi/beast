@@ -174,7 +174,7 @@ export function levelUpNeeds(state, id) {
     unit: r.moves ? 'intervals' : r.hold_s ? 'sec' : 'reps',
     streak: st.topStreak || 0,
     top: up === st.rung, // nothing harder on this ladder: the range grows instead
-    waits: up !== st.rung && up > cap, // the next Engine level opens in a later phase
+    waits: up !== st.rung && up > cap, // the next level opens in a later phase (Engine, one-leg squats, hinges)
   };
 }
 
@@ -383,7 +383,8 @@ export function weightStats(state, today = dayKey()) {
   const drop = (a, b) => (a != null && b != null ? a - b : null);
   const d1 = drop(t.avg7, before.avg7);
   const d2 = drop(before.avg7, before.prevAvg7);
-  const pace = d1 != null && d2 != null && d1 < -0.8 && d2 < -0.8;
+  const limit = 0.01 * (value ?? from); // losing more than 1% of body weight a week costs muscle, whatever the body size
+  const pace = d1 != null && d2 != null && d1 < -limit && d2 < -limit;
   const downs = new Set();
   for (const s of state.sessions) if (s.d <= today && diffDays(s.d, today) < 14) for (const u of s.ups || []) if (u.up === false) downs.add(u.ladder);
   const strength = downs.size >= 2 && t.perWeek != null && t.perWeek < -0.15;
@@ -399,6 +400,7 @@ export function weightStats(state, today = dayKey()) {
     goal,
     way,
     toGo: goal != null && value != null ? value - goal : null,
+    limit,
     fast: pace || strength,
     why: pace ? 'pace' : strength ? 'strength' : null,
     downs: downs.size,
@@ -414,7 +416,16 @@ export function typicalBody(state, today = dayKey()) {
   if (!past.length) return null;
   const week = past[past.length - 1];
   const g = GUIDE.good_progress.weeks[week];
-  return { week, kg: g.weight_kg, cm: g.waist_cm };
+  return { week, kg: typicalKg(state, g.weight_kg), cm: g.waist_cm };
+}
+
+/** The table's weight range (written for an 80 kg start) for this person: scaled by start weight, never past the goal. */
+export function typicalKg(state, pair) {
+  const start = (state.weights[0] || {}).kg || state.profile.weightKg || 80;
+  const k = Math.min(1.8, Math.max(0.6, start / 80));
+  const goal = state.profile.goalKg;
+  const room = goal && goal < start ? start - goal : Infinity;
+  return pair.map((v) => -Math.round(Math.min(room, Math.abs(v) * k) * 2) / 2);
 }
 
 export const TAPE = [

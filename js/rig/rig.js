@@ -319,6 +319,9 @@ function bboxOf(frames, props) {
     } else if (p.t === 'door') {
       add(p.x - 1.5, 0);
       add(p.x + 1.5, Math.max(bb.maxY + 3, 60));
+    } else if (p.t === 'post') {
+      add(p.x - 2, 0);
+      add(p.x + 2, p.h || 96);
     }
   }
   return bb;
@@ -834,6 +837,12 @@ function propsMarkup(props, view) {
       s += `<rect class="proptop" x="${f(p.x0)}" y="${f(h - 2.6)}" width="${f(p.x1 - p.x0)}" height="2.6" rx="1.2"/>`;
     } else if (p.t === 'door') {
       s += `<rect class="prop" x="${f(p.x - 1.3)}" y="0" width="2.6" height="${f(view.h + 20)}"/>`;
+    } else if (p.t === 'post') {
+      // a fixed post or pole: free-standing, with a cap, so it cannot be read as a door
+      const h = p.h || 96;
+      s += `<rect class="prop" x="${f(p.x - 1.7)}" y="0" width="3.4" height="${f(h)}" rx="1.2"/>`;
+      s += `<rect class="proptop" x="${f(p.x - 2.6)}" y="${f(h - 2.4)}" width="5.2" height="2.4" rx="1.2"/>`;
+      s += `<rect class="proptop" x="${f(p.x - 3.4)}" y="0" width="6.8" height="1.8" rx="0.9"/>`;
     }
   }
   return s;

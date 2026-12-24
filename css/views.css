@@ -811,6 +811,9 @@
 }
 
 /* -------------------------------------------------------------- train */
+.tr-hold {
+  margin-bottom: 12px;
+}
 .tr-head {
   font-size: 17px;
   line-height: 1.35;

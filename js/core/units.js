@@ -28,5 +28,9 @@ export function heightText(cm) {
   return `${Math.floor(inches / 12)} ft ${inches % 12} in`;
 }
 
+/** Program texts name both units ("45 cm / 18 in", "16 kg / 35 lb"): keep only the one the user chose. */
+export const oneUnit = (t, p = store.state.profile) =>
+  String(t ?? '').replace(/([\d.-]+ (kg|cm|m)) \/ ([\d.-]+ (?:lb|in|ft))\b/g, (_, si, u, us) => ((u === 'kg' ? weightLb(p) : p.units === 'imperial') ? us : si));
+
 /** Backpack load from the program data: { kg, lb, each_hand } */
 export const loadText = (l) => (l ? `${weightLb() ? l.lb + ' lb' : l.kg + ' kg'}${l.each_hand || l.eachHand ? ' each hand' : ''}` : '');

@@ -514,8 +514,7 @@
   font-size: 13.5px;
   line-height: 1.35;
 }
-.pg-close .chev,
-.pg-row .chev {
+.pg-close .chev {
   width: 18px;
   height: 18px;
   color: var(--text3);
@@ -844,9 +843,6 @@
 }
 
 /* ------------------------------------------------------- measurements */
-.pg-row {
-  gap: 10px;
-}
 .pg-tape {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1462,11 +1458,6 @@
 .pg-more {
   margin-top: 30px;
 }
-.pg-thumb {
-  width: 72px;
-  height: 72px;
-  border-radius: 15px;
-}
 .pg-doc .item.tall {
   align-items: flex-start;
   padding: 14px 14px 14px 12px;
@@ -1572,8 +1563,7 @@
   text-transform: none;
   letter-spacing: 0;
 }
-.btn.pg-tall,
-.pg-tall {
+.pg-doc .pg-tall {
   height: 44px;
 }
 /* two seconds down, one second up */

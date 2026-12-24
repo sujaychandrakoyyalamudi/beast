@@ -176,6 +176,7 @@ export const MEAL_TAGS = {
   salty: 'Salty',
 };
 export const SALTY_NOTE = 'Over 1,000 mg of sodium. The scale may bump up for a day. That is water, not fat.';
+export const SALT_BP = 'High blood pressure? Aim for under 2,300 mg a day.';
 
 export const MEALS = [
   {
@@ -682,7 +683,7 @@ export const MEALS = [
     why: 'The 12-minute answer to "let\'s just order something."',
   },
   {
-    id: 'sn_choc_yogurt_pudding', slot: 'snack', name: 'Chocolate Yogurt Pudding', min: 3, serves: 1, kcal: 220, p: 19, c: 30, f: 6, fib: 3, usd: 0.9,
+    id: 'sn_choc_yogurt_pudding', slot: 'snack', name: 'Chocolate Yogurt Pudding', min: 3, serves: 1, kcal: 230, p: 19, c: 30, f: 5, fib: 3, usd: 0.9,
     tags: ['no_cook', 'vegetarian', 'sweet_tooth', 'late_night', 'budget', 'quick'],
     ing: [
       '3/4 cup (170 g) plain nonfat Greek yogurt',
@@ -944,13 +945,13 @@ export const WEEK = {
     { when: 'Wednesday, 25 minutes', make: 'Egg roll bowls (3). Eat them Wed, Fri and Sat', meals: ['di_egg_roll_bowl'] },
   ],
   days: [
-    { d: 'Mon', kcal: 2095, p: 147, eat: [['breakfast', 'bf_freezer_burritos'], ['lunch', 'lu_burrito_bowl'], ['snack', 'sn_apple_pb'], ['dinner', 'di_taco_rice_skillet'], ['evening', 'sn_choc_yogurt_pudding']] },
-    { d: 'Tue', kcal: 2095, p: 147, eat: [['breakfast', 'bf_freezer_burritos'], ['lunch', 'lu_burrito_bowl'], ['snack', 'sn_apple_pb'], ['dinner', 'di_taco_rice_skillet'], ['evening', 'sn_choc_yogurt_pudding']] },
-    { d: 'Wed', kcal: 2105, p: 149, eat: [['breakfast', 'bf_freezer_burritos'], ['lunch', 'lu_burrito_bowl'], ['snack', 'sn_cottage_fruit'], ['dinner', 'di_egg_roll_bowl'], ['dinner', 'q_cooked_veg'], ['evening', 'sn_popcorn']] },
-    { d: 'Thu', kcal: 2095, p: 147, eat: [['breakfast', 'bf_freezer_burritos'], ['lunch', 'lu_burrito_bowl'], ['snack', 'sn_apple_pb'], ['dinner', 'di_taco_rice_skillet'], ['evening', 'sn_choc_yogurt_pudding']] },
-    { d: 'Fri', kcal: 2105, p: 147, eat: [['breakfast', 'bf_freezer_burritos'], ['lunch', 'lu_tuna_wrap'], ['lunch', 'q_banana'], ['snack', 'sn_cottage_fruit'], ['dinner', 'di_egg_roll_bowl'], ['dinner', 'q_cooked_veg'], ['evening', 'sn_choc_yogurt_pudding']] },
-    { d: 'Sat', kcal: 2080, p: 146, eat: [['breakfast', 'bf_egg_bean_tacos'], ['lunch', 'lu_tuna_wrap'], ['lunch', 'q_banana'], ['snack', 'sn_cottage_fruit'], ['dinner', 'di_egg_roll_bowl'], ['dinner', 'q_cooked_veg'], ['evening', 'sn_choc_yogurt_pudding']] },
-    { d: 'Sun', kcal: 2155, p: 144, eat: [['breakfast', 'bf_freezer_burritos'], ['lunch', 'di_taco_rice_skillet'], ['snack', 'q_apple'], ['dinner', 'q_fajitas'], ['dinner', 'q_corn_tortilla', 2], ['dinner', 'q_tortilla_chips'], ['evening', 'sn_popcorn']], note: 'Dinner out: Tex-Mex' },
+    { d: 'Mon', eat: [['breakfast', 'bf_freezer_burritos'], ['lunch', 'lu_burrito_bowl'], ['snack', 'sn_apple_pb'], ['dinner', 'di_taco_rice_skillet'], ['evening', 'sn_choc_yogurt_pudding']] },
+    { d: 'Tue', eat: [['breakfast', 'bf_freezer_burritos'], ['lunch', 'lu_burrito_bowl'], ['snack', 'sn_apple_pb'], ['dinner', 'di_taco_rice_skillet'], ['evening', 'sn_choc_yogurt_pudding']] },
+    { d: 'Wed', eat: [['breakfast', 'bf_freezer_burritos'], ['lunch', 'lu_burrito_bowl'], ['snack', 'sn_cottage_fruit'], ['dinner', 'di_egg_roll_bowl'], ['dinner', 'q_cooked_veg'], ['evening', 'sn_popcorn']] },
+    { d: 'Thu', eat: [['breakfast', 'bf_freezer_burritos'], ['lunch', 'lu_burrito_bowl'], ['snack', 'sn_apple_pb'], ['dinner', 'di_taco_rice_skillet'], ['evening', 'sn_choc_yogurt_pudding']] },
+    { d: 'Fri', eat: [['breakfast', 'bf_freezer_burritos'], ['lunch', 'lu_tuna_wrap'], ['snack', 'sn_cottage_fruit'], ['dinner', 'di_egg_roll_bowl'], ['dinner', 'q_cooked_veg'], ['evening', 'sn_choc_yogurt_pudding']] },
+    { d: 'Sat', eat: [['breakfast', 'bf_egg_bean_tacos'], ['lunch', 'lu_tuna_wrap'], ['snack', 'sn_cottage_fruit'], ['dinner', 'di_egg_roll_bowl'], ['dinner', 'q_cooked_veg'], ['evening', 'sn_choc_yogurt_pudding']] },
+    { d: 'Sun', eat: [['breakfast', 'bf_freezer_burritos'], ['lunch', 'di_taco_rice_skillet'], ['snack', 'q_apple'], ['dinner', 'q_fajitas'], ['dinner', 'q_corn_tortilla', 2], ['dinner', 'q_tortilla_chips'], ['evening', 'sn_popcorn']], note: 'Dinner out: Tex-Mex' },
   ],
   notes: [
     'Friday and Saturday wraps use the two burrito-size tortillas left from Sunday. One per wrap, so they are about 85 calories lighter than the recipe.',
@@ -1070,7 +1071,7 @@ export const SWAPS = [
     items: [
       { text: 'Real hot cocoa', kcal: 165, p: 9, meal: 'sn_hot_cocoa' },
       { text: 'Chocolate banana soft serve', kcal: 185, p: 14, meal: 'sn_banana_nice_cream' },
-      { text: 'Chocolate yogurt pudding', kcal: 220, p: 19, meal: 'sn_choc_yogurt_pudding' },
+      { text: 'Chocolate yogurt pudding', kcal: 230, p: 19, meal: 'sn_choc_yogurt_pudding' },
     ],
   },
   {
@@ -1230,10 +1231,10 @@ export const HEAT = {
   levels: [
     { id: 'ok', f: 'Below 80°F', c: 'below 27°C', title: 'Go', say: 'Good walking weather.' },
     { id: 'warm', f: '80 to 89°F', c: '27 to 32°C', title: 'Go, with water', say: 'A glass every 20 minutes, shade where you can.' },
-    { id: 'hot', f: '90 to 102°F', c: '32 to 39°C', title: 'Keep it short', say: 'Shade, water, easy pace, 30 minutes at most.' },
+    { id: 'hot', f: '90 to 102°F', c: '32 to 39°C', title: 'Keep it short', say: 'Only before about 9 am or after sunset: shade, water, easy pace, 30 minutes at most. Or walk inside.' },
     { id: 'danger', f: '103°F and up', c: '39°C and up', title: 'Indoors', say: 'Walk inside, or go early tomorrow.' },
   ],
-  hot: 'High of 90°F (32°C) or more: two extra glasses. Outside for more than 30 minutes at 100°F (38°C) or more: four.',
+  hot: 'High of 90°F (32°C) or more: two extra glasses. Had to be outside longer than 30 minutes at 100°F (38°C) or more? Four.',
   adjust: 'The first week or two of real heat is the hardest. Cut outdoor time in half until your body adjusts.',
   stop: 'Dizzy, sick to your stomach, cramping, or goosebumps in the heat: stop, find shade or AC, drink, cool your neck.',
   call: 'Confusion, slurred speech, fainting, or hot skin with strange behavior is heat stroke. Call 911 and cool the person with water and ice.',
@@ -1292,7 +1293,7 @@ export const STRESS = [
   { id: 'list', name: 'Brain dump', min: 3, icon: 'edit', steps: ['Write everything on your mind.', 'Circle one thing you can do tomorrow.', 'Close the notebook.'], why: 'Unfinished tasks stop circling once they are on paper.' },
   { id: 'person', name: 'Talk to someone', min: 10, icon: 'phone', steps: ['Call or text one person.', 'You do not need a reason.'], why: 'Company is the oldest stress tool there is.' },
 ];
-export const STRESS_HELP = 'Feeling down or hopeless most days for two weeks deserves real help. Talk to a doctor. In a crisis call or text 988, any time.';
+export const STRESS_HELP = 'Feeling down or hopeless most days for two weeks deserves real help. Talk to a doctor. In a crisis call or text 988, any time (outside the US: your local emergency number).';
 
 export const LIBIDO = {
   title: 'Sex drive: what actually helps',
@@ -1302,11 +1303,11 @@ export const LIBIDO = {
     { t: 'Lose fat slowly', s: 'Losing extra weight helps most when someone starts well above a healthy weight. Closer to it, expect a modest change.' },
     { t: 'Keep moving', s: 'Regular cardio improved erection quality across 11 trials. Walks and circuits count. Exercise does not raise resting testosterone in healthy men, and it does not need to.' },
     { t: 'Do not under-eat', s: 'Dieting too hard can lower sex drive. If yours drops for two weeks, take a week at maintenance. It usually comes back.' },
-    { t: 'Go easy on alcohol', s: 'One or two is plenty. More than that costs sleep quality and performance the same night.' },
+    { t: 'Go easy on alcohol', s: 'At most one drink a day for women, two for men, and less is better. More costs sleep quality and performance the same night.' },
     { t: 'Optional: pelvic floor set', s: 'The short pelvic floor routine in your training plan may help erections. Studies are mixed, so treat it as a bonus.' },
     { t: 'Skip the pills', s: "Testosterone boosters and gas-station 'male enhancement' pills are not worth it. The FDA keeps finding hidden prescription drugs in them." },
   ],
-  doctor: 'Trouble with erections that keeps happening, or low desire for 2 to 3 months, is worth a visit. It can be an early sign of heart, blood sugar, hormone, mood or medicine issues, and doctors hear it every day.',
+  doctor: 'Trouble with erections that keeps happening, pain during sex, or low desire for 2 to 3 months is worth a visit. It can be an early sign of heart, blood sugar, hormone, mood or medicine issues, and doctors hear it every day.',
   expect: 'Better energy often comes within weeks. Sex drive tends to follow sleep and stress more than the scale.',
 };
 
@@ -1315,7 +1316,7 @@ export const EXTRAS = {
     title: 'Creatine (optional)',
     say: '3 to 5 g of plain creatine monohydrate a day, any time, no loading. It may help a little with strength. It is not a fat burner, it costs extra, and the plan works without it.',
     expect: 'Expect about 0.5 to 1 kg (1 to 2 lb) of water weight. Weight checks pause for 14 days after you start.',
-    avoid: 'Kidney disease, or medicine that affects your kidneys? Ask your doctor first.',
+    avoid: 'Kidney disease, or medicine that affects your kidneys? Ask your doctor first. Skip it while pregnant or breastfeeding. Tell your doctor you take it before a blood test.',
   },
   powder: 'Protein powder is not needed. Yogurt, eggs, chicken and tuna get you there. Use it only if it is cheaper or easier for you.',
   skip: ['Fat burners', 'Testosterone boosters', 'Detoxes', 'Greens powders'],
@@ -1401,7 +1402,7 @@ export const REVIEW = {
 
 /** What the app says after a two-week weight check. Keys match evaluate() in the logic file. */
 export const ADJUST = {
-  need_data: 'Not enough weigh-ins to judge yet. Step on the scale at least 4 mornings this week and we will look again.',
+  need_data: 'Not enough weigh-ins to judge yet. Step on the scale at least 3 mornings this week and we will look again.',
   paused: 'This stretch was not typical, so the scale is noisy. Your targets stay the same this time.',
   too_fast: 'You are losing faster than planned. Eat {n} more calories a day. Keeping muscle matters more than speed.',
   too_fast_again: 'You are still losing more than 1% a week after eating more. Eat at maintenance, and see a clinician if you are not doing this on purpose.',
@@ -1412,15 +1413,15 @@ export const ADJUST = {
   fix_habit_first: 'The scale is slow, but the log has gaps too. No calorie cut. Pick one habit to tighten this week and we will check again.',
   recomposition: 'The scale is flat but your waist is down. That is fat leaving while muscle holds or grows. Change nothing.',
   maintenance_break: 'Two slow checks in a row at your lowest target. Take two weeks at maintenance: eat more, train well, then we restart.',
-  add_steps: 'Progress has slowed. Add {steps} steps a day, about 15 minutes of walking. Food stays the same.',
+  add_steps: 'Progress has slowed. Add {steps} steps a day, about 10 minutes of walking. Food stays the same.',
   accept_slower: 'This is the lowest calorie target the app will set, on purpose. Keep going at this pace. Slower still gets there.',
   trim_food: 'Progress has slowed and you already walk plenty. Trim about {n} calories a day. Easiest place: half a cup less rice or one tortilla less.',
 };
 
 export const PLATEAU = [
-  { t: 'Confirm it', s: 'Two checks in a row, 4 or more weigh-ins a week, waist flat. Otherwise it is noise.' },
+  { t: 'Confirm it', s: 'Two checks in a row, 3 or more weigh-ins a week, waist flat. Otherwise it is noise.' },
   { t: 'Honest week', s: 'Log everything for 7 days: cooking oil, drinks, sauces, bites, weekends.' },
-  { t: 'Walk more', s: 'Add 1,500 steps a day, up to 10,000.' },
+  { t: 'Walk more', s: 'Add 1,000 steps a day, up to 10,000.' },
   { t: 'Trim a little', s: 'Take off 100 to 150 calories, never below the floor.' },
   { t: 'Take a break', s: 'Two weeks at maintenance, then restart with fresh numbers.' },
   { t: 'Get checked', s: 'Still stuck after all that, or very tired and cold? Book a visit and ask about thyroid, medicines and sleep.' },
@@ -1449,12 +1450,13 @@ export const AT_GOAL = [
 /* ---------------------------------------------------------------- safety */
 export const SAFETY = {
   todo: 'A few health questions come first, so the numbers are safe for you. It takes a minute.',
-  medical: 'Please check with a clinician before using calorie or protein targets. Until then the app hides both numbers. Habits and easy walking still count.',
+  medical: 'Please check with a clinician before using calorie or protein targets. Until then the app hides both numbers. Ever told to limit fluids? Follow that limit, not the water goal here. Habits still count.',
   calm: 'Calories and weight are hidden. We use the plate method instead.',
-  help: 'If food feels out of control, the National Alliance for Eating Disorders helpline is 866-662-1235, weekdays 9 am to 7 pm Eastern. In a crisis, call or text 988.',
+  help: 'If food feels out of control, the National Alliance for Eating Disorders helpline is 866-662-1235, weekdays 9 am to 7 pm Eastern. In a crisis, call or text 988 (outside the US: your local emergency number).',
   offer: 'This sounds hard, and it is common. A clinician can help, and so can the helpline below. We can hide the calorie numbers if that helps.',
-  meds: 'On daily medicine? Ask your doctor or pharmacist whether losing weight changes your dose, especially for blood pressure.',
-  floor: 'The app never sets a target below {floor} calories, never plans to lose more than 0.7% of your weight a week, and never tells you to earn food with exercise.',
+  meds: 'On daily medicine? Ask your doctor or pharmacist whether losing weight or training changes your dose, especially for blood pressure or blood sugar. If you take insulin or pills that lower blood sugar: shaky, sweaty, confused or suddenly starving means 15 g of fast sugar now (half a cup of juice or regular soda), at any hour. Check again after 15 minutes. The kitchen rule, the soda plan and the craving timer do not apply then.',
+  lowSugar: 'Diabetes medicine? Shaky, sweaty or confused is low blood sugar, not a craving. Have juice or regular soda now and check your sugar.',
+  floor: 'The app never sets a target below {floor} calories, unless your body uses less than that: then it holds you at maintenance. It never plans to lose more than 0.7% of your weight a week, and never tells you to earn food with exercise.',
   soon: [
     'Losing more than 1% a week for 3 weeks when you are eating enough',
     'Low energy, low mood or low sex drive that lasts 8 to 12 weeks despite sleep and enough food',
@@ -1482,9 +1484,9 @@ export const TIPS = [
   { id: 'nutrition_14', tag: 'nutrition', text: 'Eating out? Ask for a box with the food and pack half before your first bite.', x: 1 },
   { id: 'nutrition_15', tag: 'nutrition', text: 'At Tex-Mex, put 10 chips on your own plate, then move the basket. Fajitas with corn tortillas are your best order.', x: 1 },
   { id: 'nutrition_16', tag: 'nutrition', text: 'Cooked chicken, rice and chili keep 3 to 4 days in the fridge. Freeze whatever you will not eat by then.', when: 'sunday' },
-  { id: 'nutrition_17', tag: 'nutrition', text: 'Going out for dinner? Do not starve all day for it. Eat protein at breakfast and lunch so you arrive hungry, not desperate.' },
-  { id: 'cravings_01', tag: 'cravings', text: 'A craving is a wave, not an order. Start the 10-minute timer and do something with your hands or feet before you decide.' },
-  { id: 'cravings_02', tag: 'cravings', text: 'In a lab study, a brisk 15-minute walk lowered the urge for sugary snacks. Try the walk before the pantry.' },
+  { id: 'nutrition_17', tag: 'nutrition', text: 'Going out for dinner? Do not starve all day for it. Eat protein at breakfast and lunch so you arrive hungry, not desperate.', x: 1 },
+  { id: 'cravings_01', tag: 'cravings', text: 'A craving is a wave, not an order. Start the 10-minute timer and do something with your hands or feet before you decide.', x: 1 },
+  { id: 'cravings_02', tag: 'cravings', text: 'In a lab study, a brisk 15-minute walk lowered the urge for sugary snacks. Try the walk before the pantry.', x: 1 },
   { id: 'cravings_03', tag: 'cravings', text: "Decide on tonight's snack before dinner. A planned snack is part of the diet. Unplanned ones are how nights get away from you.", x: 1 },
   { id: 'cravings_04', tag: 'cravings', text: "One 20 oz Coke has 65 g of added sugar. The American Heart Association's daily limit is 36 g for men and 25 g for women.", when: 'week_2', x: 1 },
   { id: 'cravings_05', tag: 'cravings', text: 'Swap one 20 oz soda for a zero-sugar one and you save about 240 calories without touching your dinner.', when: 'week_2', x: 1 },
@@ -1492,20 +1494,20 @@ export const TIPS = [
   { id: 'cravings_07', tag: 'cravings', text: 'Cold, fizzy and sweet are three separate wants. Try ice-cold sparkling water with lime. It covers two of them.' },
   { id: 'cravings_08', tag: 'cravings', text: 'Put tempting food somewhere annoying, like a high shelf or the garage. Extra distance tends to cut how much people eat.', x: 1 },
   { id: 'cravings_09', tag: 'cravings', text: 'Would a plate of chicken and vegetables sound good right now? Then you are hungry, so eat. If only ice cream will do, it is a craving.', x: 1 },
-  { id: 'cravings_10', tag: 'cravings', text: 'If you eat it, plate it, sit down and enjoy it. Then log it and move on. One snack has never ruined a week.' },
+  { id: 'cravings_10', tag: 'cravings', text: 'If you eat it, plate it, sit down and enjoy it. Then log it and move on. One snack has never ruined a week.', x: 1 },
   { id: 'cravings_11', tag: 'cravings', text: 'Cravings for foods you cut back on tend to shrink over a few months. It really does get easier.', x: 1 },
   { id: 'sleep_01', tag: 'sleep', text: 'Make {caffeine} your last call for caffeine. In pooled studies, a normal coffee had to be almost 9 hours before bed to avoid cutting into sleep.' },
   { id: 'sleep_02', tag: 'sleep', text: 'A 16 oz energy drink has about 160 mg of caffeine. If you have one, have it in the morning.' },
   { id: 'sleep_03', tag: 'sleep', text: 'Keep lights-out within 30 minutes of the same time, weekends too. A steady schedule matters along with total hours.', when: 'friday' },
   { id: 'sleep_04', tag: 'sleep', text: 'Take a warm shower 1 to 2 hours before bed. In pooled studies it helped people fall asleep about 10 minutes faster.' },
   { id: 'sleep_05', tag: 'sleep', text: 'In a small study, dieters allowed 5.5 hours in bed lost 55 percent less fat than when they had 8.5. Protect your 7 to 8.', x: 1 },
-  { id: 'sleep_06', tag: 'sleep', text: 'Bright mornings and dim evenings help set your body clock. Lower the lights when the kitchen closes.' },
+  { id: 'sleep_06', tag: 'sleep', text: 'Bright mornings and dim evenings help set your body clock. Lower the lights when the kitchen closes.', x: 1 },
   { id: 'sleep_07', tag: 'sleep', text: 'Step outside soon after you wake, even for 5 to 10 minutes. Daylight is far brighter than any room.' },
   { id: 'sleep_08', tag: 'sleep', text: 'Still awake after about 20 minutes? Get up, sit somewhere dim, and go back when you feel sleepy.' },
   { id: 'sleep_09', tag: 'sleep', text: 'Afternoon crash? A 10 to 20 minute nap before 3 pm beats another coffee. Set an alarm so you do not wake up groggy.' },
   { id: 'mindset_01', tag: 'mindset', text: 'Missing one day does not undo a habit. Just avoid missing two in a row. Do the 10-minute version today.', when: 'after_missed_day' },
   { id: 'mindset_02', tag: 'mindset', text: 'In studies, new habits took about two months on average to feel automatic. If week 3 still feels like work, that is normal.', when: 'week_3' },
-  { id: 'mindset_03', tag: 'mindset', text: 'Use if-then plans: if it is {close}, then I brush my teeth. Plans in that form beat good intentions in study after study.' },
+  { id: 'mindset_03', tag: 'mindset', text: 'Use if-then plans: if it is {close}, then I brush my teeth. Plans in that form beat good intentions in study after study.', x: 1 },
   { id: 'mindset_04', tag: 'mindset', text: 'Judge the 7-day average, never one weigh-in. Salt, carbs and a late dinner can move the scale overnight without any fat.', x: 1 },
   { id: 'mindset_05', tag: 'mindset', text: 'Weight tends to be highest around Sunday and Monday and drift down during the week. It is a rhythm, not a failure.', when: 'monday', x: 1 },
   { id: 'mindset_06', tag: 'mindset', text: 'Tie a new habit to something you already do. Coffee maker on, then step on the scale.', x: 1 },
@@ -1530,7 +1532,7 @@ export const TIPS = [
   { id: 'hydration_01', tag: 'hydration', text: "Drink a glass or two of water when you wake up. It is the easiest part of the day's goal." },
   { id: 'hydration_02', tag: 'hydration', text: 'High of 90°F or more today? Add two glasses. Outdoors in the heat, drink about a glass every 20 minutes.', when: 'hot_day' },
   { id: 'hydration_03', tag: 'hydration', text: 'Check the color. Pale yellow means you are on track. Dark yellow means drink a glass now.' },
-  { id: 'hydration_04', tag: 'hydration', text: 'Feeling flat at 3 pm? Drink a full glass of water and walk for five minutes before you reach for sugar.' },
+  { id: 'hydration_04', tag: 'hydration', text: 'Feeling flat at 3 pm? Drink a full glass of water and walk for five minutes before you reach for sugar.', x: 1 },
   { id: 'hydration_05', tag: 'hydration', text: 'More water is not always better. Stay under 5 glasses in any one hour, even in the heat.', when: 'hot_day' },
   { id: 'posture_01', tag: 'posture', text: 'Set the top of your screen at or just below eye level. If you use a laptop, stack it on books and add a keyboard.' },
   { id: 'posture_02', tag: 'posture', text: 'Your best posture is your next one. Change position every 30 to 45 minutes instead of trying to sit perfectly.' },

@@ -65,7 +65,7 @@ export const PROGRAM = {
     13,
     16
    ],
-   "purpose": "Harder rungs, 4 sets on the main pair, shoulders twice a week.",
+   "purpose": "Harder levels, 4 sets on the main pair, shoulders twice a week.",
    "split": "A, B, C + optional D",
    "sets_per_exercise": "4 on the first pair, 3 on the second, 2 on the triset",
    "rep_ranges": "5-12 upper body, 6-15 legs",
@@ -633,7 +633,7 @@ export const PROGRAM = {
    "never_repeats": true
   },
   "if_test_missed": "Move on anyway. TEST becomes the first session of the next week and replaces A, as in week 1. Exception: event_mode, last 7 days.",
-  "if_week_not_passed": "Repeat the same week number. Ladders keep their rungs and keep progressing.",
+  "if_week_not_passed": "Repeat the same week number. Ladders keep their levels and keep progressing.",
   "if_all_done_early": "Stay in the week until day 7. Offer walks, FLEX or D."
  },
  "spacing": {
@@ -643,9 +643,9 @@ export const PROGRAM = {
   "engine_gap_h": 40
  },
  "time_guard": {
-  "clock_at_end_of_main_work_over_min": 32,
+  "clock_at_end_of_main_work_over_min": 36,
   "then": "Skip the Engine set, go to the cool-down. The session still counts in full.",
-  "hard_stop_min": 36
+  "hard_stop_min": 42
  },
  "event_mode": {
   "days_before_event": {
@@ -750,7 +750,7 @@ export const PROGRAM = {
      "fallback": {
       "ex": "incline-pushup",
       "title": "Slow chair-height push-up",
-      "variant": "same as rung 4 but 3 s down and a 1 s pause",
+      "variant": "hands on firm sofa seat, or chair seat with the chair back against a wall, about 45 cm / 18 in; 3 s down, 1 s pause",
       "reps": [
        8,
        12
@@ -965,7 +965,7 @@ export const PROGRAM = {
      "r": 3,
      "ex": "pike-pushup",
      "title": "Floor pike push-up",
-     "variant": "hands on floor, crown of head lightly touches the floor",
+     "variant": "hands on floor, stop just above the floor or a folded towel",
      "reps": [
       5,
       10
@@ -1012,7 +1012,7 @@ export const PROGRAM = {
      "fallback": {
       "ex": "pike-pushup",
       "title": "Slow pike push-up",
-      "variant": "stay on rung 4 and build to 12 reps",
+      "variant": "hands on floor, 3 s down, 1 s pause; build to 12 reps",
       "reps": [
        8,
        12
@@ -1115,7 +1115,7 @@ export const PROGRAM = {
      "fallback": {
       "ex": "diamond-pushup",
       "title": "Slow close-grip chair push-up",
-      "variant": "same as rung 4 but 3 s down and a 1 s pause",
+      "variant": "hands close together on firm sofa or chair seat, about 45 cm / 18 in; 3 s down, 1 s pause",
       "reps": [
        6,
        12
@@ -1155,7 +1155,7 @@ export const PROGRAM = {
      "r": 1,
      "ex": "doorframe-row",
      "title": "Easy door-frame row",
-     "variant": "two hands, feet 30 cm / 12 in behind the frame",
+     "variant": "two hands, feet 30 cm / 12 in back from the frame, on your side of it",
      "reps": [
       10,
       15
@@ -1187,7 +1187,7 @@ export const PROGRAM = {
      "r": 3,
      "ex": "one-arm-doorframe-row",
      "title": "One-arm door-frame row",
-     "variant": "one hand, feet 15 cm / 6 in behind the frame",
+     "variant": "one hand, feet 15 cm / 6 in back from the frame; first lean back slowly for 5 s with the other hand ready. Slip or creak: use two hands",
      "reps": [
       8,
       12
@@ -1223,7 +1223,7 @@ export const PROGRAM = {
      "r": 5,
      "ex": "table-row",
      "title": "Table row, knees bent",
-     "variant": "knees bent 90 degrees, feet flat",
+     "variant": "press test first; knees bent 90 degrees, feet flat",
      "reps": [
       6,
       12
@@ -1240,7 +1240,7 @@ export const PROGRAM = {
      "r": 6,
      "ex": "table-row",
      "title": "Table row, legs straight",
-     "variant": "legs straight, heels on floor",
+     "variant": "press test first; legs straight, heels on floor",
      "reps": [
       6,
       12
@@ -1257,7 +1257,7 @@ export const PROGRAM = {
      "r": 7,
      "ex": "table-row",
      "title": "Slow table row",
-     "variant": "legs straight, 3 s down, 2 s squeeze at the top",
+     "variant": "press test first; legs straight, 3 s down, 2 s squeeze at the top",
      "reps": [
       6,
       12
@@ -1275,7 +1275,6 @@ export const PROGRAM = {
   "pull_load": {
    "name": "Back: one-arm backpack row",
    "pattern": "horizontal pull (loaded)",
-   "fast_start": true,
    "first_used_week": 1,
    "rungs": [
     {
@@ -1506,7 +1505,6 @@ export const PROGRAM = {
   "biceps": {
    "name": "Biceps: backpack curl",
    "pattern": "elbow flexion (loaded)",
-   "fast_start": true,
    "first_used_week": 5,
    "rungs": [
     {
@@ -1613,7 +1611,7 @@ export const PROGRAM = {
      "r": 6,
      "ex": "one-arm-backpack-curl",
      "title": "One-arm curl 9 kg",
-     "variant": "one hand on the top handle, other hand on a wall",
+     "variant": "one hand around the top handle and both straps, other hand on a wall",
      "load": {
       "kg": 9,
       "lb": 20
@@ -1634,7 +1632,7 @@ export const PROGRAM = {
      "r": 7,
      "ex": "one-arm-backpack-curl",
      "title": "One-arm curl 11.5 kg",
-     "variant": "one hand on the top handle, other hand on a wall",
+     "variant": "one hand around the top handle and both straps, other hand on a wall",
      "load": {
       "kg": 11.5,
       "lb": 25
@@ -1772,12 +1770,13 @@ export const PROGRAM = {
    "name": "Legs: split squats and lunges",
    "pattern": "knee-dominant, one leg",
    "first_used_week": 1,
+   "max_rung_by_phase": { "P1": 3, "P2": 4, "P3": 5, "P4": 6, "P5": 6, "P6": 6 },
    "rungs": [
     {
      "r": 1,
      "ex": "split-squat",
      "title": "Supported split squat",
-     "variant": "one hand on a wall or chair back",
+     "variant": "one hand on a wall or chair back; go only as low as you can control, halfway is fine at first",
      "reps": [
       6,
       12
@@ -1968,6 +1967,7 @@ export const PROGRAM = {
    "name": "Hip hinge: standing",
    "pattern": "hip hinge",
    "first_used_week": 1,
+   "max_rung_by_phase": { "P1": 2, "P2": 3, "P3": 4, "P4": 5, "P5": 5, "P6": 5 },
    "rungs": [
     {
      "r": 1,
@@ -4057,6 +4057,7 @@ export const PROGRAM = {
     "id": "toe_touch",
     "ex": "forward-fold",
     "how": "Feet together, knees straight. Fold slowly and slide your hands down your legs. Hold the lowest point 2 s, no bouncing. Best of 2.",
+    "stop_if": "your back hurts, or you feel tingling or pain down a leg",
     "log": {
      "category": {
       "0": "above mid-shin",
@@ -4074,6 +4075,7 @@ export const PROGRAM = {
     "id": "wall_angel",
     "ex": "wall-angel",
     "how": "Back, head and hips on a wall, heels 10 cm / 4 in away. Elbows and wrists on the wall at shoulder height. Slide up and down 3 times.",
+    "stop_if": "the front of a shoulder pinches",
     "log": {
      "category": {
       "0": "wrists or elbows cannot touch the wall at the start",
@@ -4088,7 +4090,7 @@ export const PROGRAM = {
    {
     "id": "deep_squat",
     "ex": "deep-squat-hold",
-    "how": "Feet shoulder-width, toes slightly out. Sink as low as you can with heels down, arms forward, no support. Hold up to 60 s.",
+    "how": "Feet shoulder-width, toes slightly out. Sink as low as you can with heels down, arms forward, not holding on but within reach of something solid. Hold up to 60 s.",
     "log": {
      "seconds": [
       0,
@@ -4156,7 +4158,7 @@ export const PROGRAM = {
    "steps": [
     [
      0,
-     3
+     1
     ],
     [
      1,
@@ -4202,7 +4204,7 @@ export const PROGRAM = {
    "steps": [
     [
      0,
-     2
+     1
     ],
     [
      2,
@@ -5048,7 +5050,7 @@ export const PROGRAM = {
     },
     {
      "ex": "doorframe-row",
-     "note": "two hands. No safe frame: backpack-row, 15 s each side"
+     "note": "two hands"
     },
     {
      "ex": "shadow-box"
@@ -5262,7 +5264,7 @@ export const PROGRAM = {
  "bag_plan": {
   "before_session": "Show today's weights block by block before the warm-up, so you can pack first.",
   "between_blocks": "Change the weight in the 30 s set-up. 1 ream of paper = 2.3 kg / 5 lb.",
-  "two_weights_in_one_block": "With a second bag: one weight per bag. Without: rows and curls keep the bag, then the heaviest move. The other move is done without weight on its highest bodyweight rung, to the top of its range. Its ladder does not move that day.",
+  "two_weights_in_one_block": "With a second bag: one weight per bag. Without: rows and curls keep the bag, then the heaviest move. The other move is done without weight on its highest bodyweight level, to the top of its range. Its ladder does not move that day.",
   "which_bag": "Push-ups, calf raises and good mornings need the backpack. Rows, curls and single-leg RDL work with any strong bag. For squats and split squats, hug the second bag to your chest."
  },
  "scores": {
@@ -5314,7 +5316,8 @@ export const PROGRAM = {
    "4 legs, no wheels, not folding. Back of the chair against a wall, on a floor that grips.",
    "Push the seat hard in the direction you will load it. It must not slide or tip.",
    "For hands or feet on a sofa: firm front edge, take off loose cushions.",
-   "Sofa arm, bed edge or low dresser: push it hard first. It must not slide, tip, or sink more than 3 cm / 1 in."
+   "Sofa arm, bed edge or low dresser: push it hard first. It must not slide, tip, or sink more than 3 cm / 1 in.",
+   "Over about 110 kg / 240 lb: check the weight limit of your chair, step and table."
   ],
   "step": [
    "Bottom stair or a solid step that cannot slide. Hold the rail for calf raises."
@@ -5338,7 +5341,7 @@ export const PROGRAM = {
  "setup_wizard": {
   "has_step": "Do you have a bottom stair or a solid, non-slip step 20-30 cm / 8-12 in high?",
   "table_ok": "Default false. Ask in week 8. True only after every line of the table check passes.",
-  "doorframe_ok": "True only after the door-frame check passes. If false: every pull_row slot uses pull_load, or pull_row from rung 5 when table_ok.",
+  "doorframe_ok": "True only after the door-frame check passes. If false: every pull_row slot uses pull_load, or pull_row from level 5 when table_ok.",
   "backpack": "Needed from week 1. No backpack: any strong bag with a sewn handle.",
   "second_bag": "Do you have a second strong bag with sewn handles (tote or gym bag)? Useful from week 17, not required."
  },
@@ -5411,6 +5414,14 @@ export const PROGRAM = {
   "backpack-row": {
    "swap": "doorframe-row",
    "avoid": "Rounding the back or yanking the bag."
+  },
+  "one-arm-doorframe-row": {
+   "swap": "doorframe-row",
+   "avoid": "Twisting open, or holding on with a slipping grip."
+  },
+  "one-arm-backpack-curl": {
+   "swap": "backpack-curl",
+   "avoid": "Leaning away from the bag."
   },
   "backpack-curl": {
    "swap": "same move, lighter bag",
@@ -5501,7 +5512,7 @@ export const PROGRAM = {
   },
   "hollow-hold": {
    "swap": "dead-bug",
-   "avoid": "Low back lifting. Go back one rung."
+   "avoid": "Low back lifting. Go back one level."
   },
   "bicycle-crunch": {
    "swap": "dead-bug",
@@ -5618,11 +5629,11 @@ export const GUIDE = {
  },
  "ladder_rules": {
   "target_met": "First set at the top of the range, and sets 2 and 3 at most 2 reps (holds: 5 s) below it. A 4th set is bonus work and is never judged.",
-  "level_up": "Target met and rated easy: move up now. Target met and rated solid: move up when it happens 2 sessions in a row. Start the new rung at the bottom of its range.",
+  "level_up": "Target met and rated easy: move up now. Target met and rated solid: move up when it happens 2 sessions in a row. Start the new level at the bottom of its range.",
   "easy_days": "In light weeks and on easier-version days the goal is 2 reps (10 s) less than last time, never above mid-range.",
   "hold": "Everything else. Next goal for each set = last time's number for that set: easy +3 reps or +10 s, solid +1 rep or +5 s, hard +0.",
-  "step_back": "Rated hard AND a judged set below the bottom of the range, 2 sessions in a row. Move down 1 rung and start mid-range.",
-  "after_a_step_back": "The top of that lower rung rises by 3 reps (10 s) before the next try, and by 3 more if it happens again. This stops yo-yo weeks.",
+  "step_back": "Rated hard AND a judged set below the bottom of the range, 2 sessions in a row. Move down 1 level and start mid-range.",
+  "after_a_step_back": "The top of that lower level rises by 3 reps (10 s) before the next try, and by 3 more if it happens again. This stops yo-yo weeks.",
   "calibration": "First 3 sessions of each ladder: level-ups may come every session, and 1 miss is enough to step back.",
   "spacing": "After calibration, at most 1 level-up per ladder every 7 days.",
   "needs_two_sets": "A session with only 1 set of an exercise cannot trigger a level-up.",
@@ -5646,7 +5657,7 @@ export const GUIDE = {
  "after_week_26": {
   "first_week": "Two light sessions (A and B, week-24 rounds) and walking.",
   "loop": "Repeat weeks 13-20 (P4 then P5) for as long as you like. Each 4-week block ends with its light week and TEST.",
-  "ladders": "Carry on from the current rungs.",
+  "ladders": "Carry on from the current levels.",
   "minimum_to_hold": {
    "core_sessions_per_week": 2,
    "rounds_per_block": 2,
@@ -5655,8 +5666,8 @@ export const GUIDE = {
  },
  "retest": {
   "protocol": "Same tests, same order, same rests.",
-  "update": "new rung = the higher of current rung and mapped rung. A test never lowers a rung. If it rises: fresh(rung), keep exposures, lastUp = today.",
-  "exception": "After 28+ days off, use the mapped rung even if it is lower.",
+  "update": "new level = the higher of current level and mapped level. A test never lowers a level. If it rises: fresh(level), keep exposures, lastUp = today.",
+  "exception": "After 28+ days off, use the mapped level even if it is lower.",
   "caps_reached": "At 40 chair squats, 25 door rows, 120 s plank or 20 bridges per side: log the cap and stop. Later tests stop there too; the ladder shows further progress.",
   "on_screen": "Show the change since day 1 first, then since the last test.",
   "extra_optional": "On a walk day in the same week: walk 1 mile (1.6 km) briskly on the flat, log time and pulse at the finish."
@@ -5823,7 +5834,7 @@ export const GUIDE = {
     ]
    }
   },
-  "cap": "Many will be at or near the test cap by then. Show ladder rungs instead.",
+  "cap": "Many will be at or near the test cap by then. Show ladder levels instead.",
   "example_from_5_pushups": {
    "4": "6-9",
    "8": "8-14",
@@ -5916,15 +5927,15 @@ export const GUIDE = {
   },
   {
    "days": "7-13",
-   "then": "Same week, same rungs. 1 round less per block for the first 2 sessions. Ladders frozen for those 2."
+   "then": "Same week, same levels. 1 round less per block for the first 2 sessions. Ladders frozen for those 2."
   },
   {
    "days": "14-27",
-   "then": "All ladders down 1 rung. One re-entry week: at most 2 rounds per block, 4 reps left, no Engine. Then carry on with the same program week."
+   "then": "All ladders down 1 level. One re-entry week: at most 2 rounds per block, 4 reps left, no Engine. Then carry on with the same program week."
   },
   {
    "days": "28+",
-   "then": "Redo TEST and use its rungs, even if lower. Restart at the first week of the current phase."
+   "then": "Redo TEST, stopping with 1 or 2 clean reps left, and use its levels, even if lower. Then one re-entry week: at most 2 rounds per block, 4 reps left, no Engine. Then restart at the first week of the current phase. After 56+ days: restart at week 1."
   }
  ],
  "soreness_or_pain": {
@@ -5937,14 +5948,14 @@ export const GUIDE = {
    },
    {
     "pain": "4-5",
-    "then": "Change it now: smaller range, easier rung, or the swap exercise (see exercise cards)."
+    "then": "Change it now: a smaller range, an easier version, or the swap exercise."
    },
    {
     "pain": "6+ or sharp",
-    "then": "Stop that exercise today. Use its swap for 1 week, then retry 1 rung lower."
+    "then": "Stop that exercise today. Use its swap for 1 week, then try it one level lower (Progress, tap the exercise, Go one level down)."
    }
   ],
-  "next_morning": "If it is worse the next morning, step back 1 rung and use the swap for 1 week.",
+  "next_morning": "If it is worse the next morning, step back 1 level and use the swap for 1 week.",
   "see_someone": "Pain that lasts more than 2 weeks, or keeps coming back: doctor or physical therapist."
  },
  "illness": [
@@ -5991,12 +6002,12 @@ export const GUIDE = {
  },
  "before_day_1": {
   "ask": [
-   "Has a doctor ever told you that you have a heart condition, high blood pressure, diabetes or kidney disease?",
+   "Has a doctor ever told you that you have a heart condition, high blood pressure, diabetes, kidney or lung disease, a stroke, or another long-term condition?",
    "Do you get chest pain or pressure at rest or with effort?",
    "Have you fainted or lost balance from dizziness in the last 12 months?",
    "Do you get unusually short of breath with light effort?",
-   "Do you take medicine for your heart, blood pressure or blood sugar?",
-   "Do you have a bone, joint or back problem that exercise could make worse?",
+   "Do you take prescribed medicine for a long-term condition (for example for your heart, blood pressure, blood sugar, blood clotting, seizures or weight)?",
+   "Do you have a bone, joint or back problem that exercise could make worse (for example osteoporosis, a slipped disc, or an injury or surgery in the last 12 months)?",
    "Has a doctor ever told you to exercise only under medical supervision?"
   ],
   "yes_to_chest_pain_fainting_or_breathlessness": "No workouts of any kind, brisk walks included, until a doctor has cleared you. Chest pain right now: call 911.",
@@ -6135,7 +6146,7 @@ export const GUIDE = {
   "counts_as_brisk_min": 15
  },
  "fitness_check": "Optional, every 4 weeks: 1 mile (1.6 km) brisk on the flat. Log time and finish pulse. Faster at the same pulse = fitter.",
- "weight_loss_guard": "If weight falls more than 0.8 kg / 1.8 lb a week for 2 weeks in a row, or 2 ladders step back in the same 2 weeks: eat a little more, do not add cardio.",
+ "weight_loss_guard": "If weight falls more than 1% of body weight a week for 2 weeks in a row, or 2 ladders step back in the same 2 weeks: eat a little more, do not add cardio.",
  "flex_tests": {
   "in": "every TEST session",
   "items": [

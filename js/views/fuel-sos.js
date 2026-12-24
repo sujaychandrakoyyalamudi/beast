@@ -7,6 +7,7 @@ import { beep, keepAwake, unlockAudio } from '../core/audio.js';
 import { openSheet, toast } from '../ui/sheet.js';
 import { EVENING, IF_THEN, SAFETY, SHORT_LIST, SODA, SOS, STRESS, STRESS_HELP, SWAPS } from '../data/nutrition.js';
 import * as N from '../logic/nutrition.js';
+import { sugarRisk } from '../logic/health.js';
 import { fmt, foodDay, itemFrom, line, mealRow, note, pick, quickAdd, quickLog, say, timeFrom } from './fuel-ui.js';
 
 const STALE = 45 * 60e3;
@@ -37,7 +38,7 @@ export function toolkitPage(ctx) {
           <div class="row g8 mt12"><button class="btn sm grow fu-hit" data-act="can" data-i="0">${icon('plus')} 12 oz can</button><button class="btn sm grow fu-hit" data-act="can" data-i="1">${icon('plus')} 20 oz bottle</button></div></div>
         <div class="card mt12"><ol class="fu-path">${SODA.weeks.map((x, i) => html`<li class="${i + 1 === c.week ? 'on' : i + 1 < c.week ? 'done' : ''}"><b>${x.title}</b>${limit(i) ? html`<span class="tag ${i + 1 === c.week ? 'lime' : ''}">${limit(i)} a week</span>` : ''}<p class="muted sm mt4">${x.say}</p></li>`)}</ol></div>
         <p class="muted sm mt12 fu-pad">${SODA.unit}</p>
-        <div class="mt12">${note(say(SODA.caffeine), 'mug')}</div><div class="mt8">${note(SODA.step2, 'spark')}</div>`}
+        <div class="mt12">${note(say(SODA.caffeine), 'mug')}</div><div class="mt8">${note(SODA.step2, 'spark')}</div>${sugarRisk(s) ? html`<div class="mt8">${note(SAFETY.lowSugar, 'info')}</div>` : ''}`}
         <div class="label fu-head">Regular soda a day before you started</div>
         <div class="chips fu-chips">${[['None', 0], ['A few a week', 0.5], ['1', 1], ['2', 2], ['3 or more', 3.5]].map(([name, n]) => html`<button class="chip ${f.base === n ? 'on' : ''}" data-act="base" data-n="${n}">${name}</button>`)}</div>`;
     },
@@ -197,7 +198,8 @@ export function sosPage(ctx) {
   const hard = html`<button class="btn ghost block mt16" data-act="hard">This feels out of control</button>`;
 
   const steps = {
-    type: () => html`${head('Good catch.', 'You opened this before the pantry. What are you craving?')}${opts(SOS.types, 'type')}`,
+    type: () => html`${head('Good catch.', 'You opened this before the pantry. What are you craving?')}
+      ${sugarRisk(store.state) ? html`<div class="mt16">${note(SAFETY.lowSugar, 'info')}</div>` : ''}${opts(SOS.types, 'type')}`,
     level: () => html`${head('How strong is it?')}${levels('level')}${hard}`,
     why: () => html`${head('What is going on?', 'A guess is fine.')}${opts(SOS.reasons, 'why')}`,
     hungry() {

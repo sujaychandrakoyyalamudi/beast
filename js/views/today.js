@@ -9,12 +9,13 @@ import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { weighSheet, weightOn } from '../ui/weigh.js';
 import { startCode, startRoutine, startQuick, gateSheet, gated } from '../ui/startflow.js';
 import { launch } from './player.js';
-import { trainingGate } from '../logic/health.js';
+import { trainingGate, walkingOnHold, sugarRisk } from '../logic/health.js';
 import { todayPlan, buildSession, buildTest, buildRoutine, buildIndoorWalk, codeName, phaseOf } from '../logic/program.js';
 import * as N from '../logic/nutrition.js';
 import { getWeather, lastWeather, heatRule, skyText, isWet, tempText } from '../logic/weather.js';
 import { compileSteps } from '../logic/steps.js';
 import { GUIDE } from '../data/program.js';
+import { SAFETY } from '../data/nutrition.js';
 
 const longDay = (k) => {
   const d = parseKey(k);
@@ -162,13 +163,14 @@ export const view = {
       const tot = N.dayTotals(s, fk);
       const ks = N.kitchenStatus(s, now);
       const kitchen = ks.closed
-        ? html`<div class="td-line">${icon('moon', 'ic-s')}<span>Kitchen closed since ${fmtTime(ks.closesAt)}. Craving? <b>Open the toolkit.</b></span></div>`
+        ? html`<div class="td-line">${icon('moon', 'ic-s')}<span>Kitchen closed since ${fmtTime(ks.closesAt)}. Craving? <b>Open the toolkit.</b></span></div>
+            ${sugarRisk(s) ? html`<div class="td-line">${icon('info', 'ic-s')}<span>${SAFETY.lowSugar}</span></div>` : ''}`
         : ks.minsLeft <= 240
           ? html`<div class="td-line">${icon('clock', 'ic-s')}<span>Kitchen closes at ${fmtTime(ks.closesAt)}, in ${mins(ks.minsLeft)}.</span></div>`
           : '';
       if (calm)
-        return html`<button class="card tap td-fuel" data-act="nav" data-to="${ks.closed ? 'fuel/sos' : 'fuel'}"><div class="row between"><div class="eyebrow">Food</div>${icon('right', 'chev')}</div>
-          <p class="mt8">Balanced plates today: half vegetables, a palm of protein, a fist of carbs.</p>${kitchen}</button>`;
+        return html`<button class="card tap td-fuel" data-act="nav" data-to="fuel"><div class="row between"><div class="eyebrow">Food</div>${icon('right', 'chev')}</div>
+          <p class="mt8">Balanced plates today: half vegetables, a palm of protein, a fist of carbs.</p></button>`;
       if (t.locked)
         return html`<button class="card tap td-fuel" data-act="nav" data-to="fuel"><div class="row between"><div class="eyebrow">Food</div>${icon('right', 'chev')}</div>
           <p class="mt8">${tot.count ? `${plural(tot.count, 'thing')} logged today.` : 'Log what you eat. Targets appear after the health check.'}</p>${kitchen}</button>`;
@@ -199,7 +201,7 @@ export const view = {
         { id: 'evening_winddown', name: 'Wind-down', sub: `${est('evening_winddown')} min`, ic: 'moon', color: 'violet', done: did('EVENING_WINDDOWN'), at: m >= 19 * 60 ? 0 : 4 },
         { id: 'indoor', name: 'Indoor walk', sub: '15 min', ic: 'walk', color: 'mint', done: did('INDOOR_WALK'), at: 6 },
         { id: 'breathe', name: 'Breathe', sub: '2 min', ic: 'leaf', color: 'mint', done: false, at: 7 },
-      ].sort((a, b) => a.at - b.at);
+      ].filter((x) => x.id !== 'indoor' || !walkingOnHold(s)).sort((a, b) => a.at - b.at);
       return html`<div class="td-quick">${items.map(
         (x) => html`<button class="td-q${x.done ? ' done' : ''}" data-act="routine" data-id="${x.id}">
           <span class="ico ${x.color}">${x.done ? icon('check') : icon(x.ic)}</span><span class="t">${x.name}</span><span class="s">${x.sub}</span>
@@ -215,14 +217,15 @@ export const view = {
       const heat = heatRule(Math.max(wx.feels, 0));
       const hot = wx.hiFeels != null && wx.hiFeels >= 90;
       const stale = Date.now() - wx.at > 3 * 3600 * 1000;
-      const advice = isWet(wx.code) ? 'Wet outside. The indoor walk counts the same.' : wx.feels <= 25 ? 'Very cold. Cover hands and ears, or walk indoors.' : heat.rule;
+      const held = walkingOnHold(s); // no walking advice while a doctor's OK is pending
+      const advice = held ? '' : isWet(wx.code) ? 'Wet outside. The indoor walk counts the same.' : wx.feels <= 25 ? 'Very cold. Cover hands and ears, or walk indoors.' : heat.rule;
       return html`<div class="card td-wx ${heat.level >= 2 ? 'amber' : ''}">
         <div class="row between"><div class="eyebrow">${s.settings.place || 'Weather'}${stale ? ' · earlier today' : ''}</div><span class="xs dim">${skyText(wx.code)}</span></div>
         <div class="row g16 mt8">
           <div class="num td-temp">${tempText(wx.temp, imp)}</div>
           <div class="grow sm"><div>Feels like <b>${tempText(wx.feels, imp)}</b>${wx.hi != null ? html` · high ${tempText(wx.hi, imp)}` : ''}</div><div class="muted mt4">${advice}</div></div>
         </div>
-        ${hot && heat.level < 2 ? html`<p class="xs amber mt8">It will feel like ${tempText(wx.hiFeels, imp)} later. Walk before 9 am or after sunset${wx.sunset ? ` (${fmtTime(wx.sunset)})` : ''}.</p>` : ''}
+        ${hot && heat.level < 2 && !held ? html`<p class="xs amber mt8">It will feel like ${tempText(wx.hiFeels, imp)} later. Walk before 9 am or after sunset${wx.sunset ? ` (${fmtTime(wx.sunset)})` : ''}.</p>` : ''}
         <p class="xs dim mt8">Weather data by Open-Meteo.com</p>
       </div>`;
     }
